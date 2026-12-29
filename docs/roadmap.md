@@ -37,7 +37,7 @@
 - [x] Nombre: Huertiempo
 - [x] Licencia del servicio del clima: gratis y sin anuncios
 - [x] Política de privacidad
-- [ ] Clave para firmar
+- [x] Clave para firmar
 - [x] Capturas y textos de la ficha, en [publicar.md](publicar.md)
 - [ ] Cuenta de Google Play y ficha rellena
 - [ ] Prueba cerrada con 12 personas durante 14 días
