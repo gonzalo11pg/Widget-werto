@@ -1,15 +1,18 @@
-// Draws the provisional sprites from pixel matrices into assets/sprites/.
+// Draws the sprites from pixel matrices and simple shapes into assets/sprites/.
 //
 //   dart run tool/generate_sprites.dart
 //
-// It overwrites them, so stop using it for the ones that get a final version.
+// It overwrites them, so take out of here the ones drawn by hand.
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:huerto/game/models.dart';
 import 'package:huerto/weather/scene.dart';
-import 'package:huerto/widget/garden_image.dart';
+import 'package:huerto/widget/widget_images.dart';
 import 'package:image/image.dart';
+
+import 'landscape.dart';
 
 const _palette = <String, int>{
   'O': 0x4A2F27FF, // outline
@@ -39,6 +42,13 @@ const _palette = <String, int>{
   'v': 0xE8F6FA66, // clear plastic
   'V': 0xFFFFFFB0,
   'z': 0x7D83B8FF, // sleep
+  'Y': 0xFFE9A8FF, // sun and moon
+  'y': 0xFFD35CFF,
+  'j': 0xEFA93AFF,
+  'k': 0xE3EBEEFF, // clouds: light and dark
+  'K': 0xBCCAD2FF,
+  'u': 0xB4C2CAFF,
+  'U': 0x8C9CA6FF,
 };
 
 /// Left halves, mirrored to the right. [touches] breaks the symmetry with
@@ -114,61 +124,150 @@ Image _soil(String light, String base, String dark) {
   return image;
 }
 
-/// Sky, hills and a strip of grass. 216 wide, so it is cropped at the sides.
-Image _background({
-  required int sky,
-  required int horizon,
-  required int farHill,
-  required int nearHill,
-  required int grass,
-  required int cloud,
-  required List<(int, int, int)> clouds,
-  bool sun = false,
-}) {
-  const width = 216, height = 120;
-  final image = _blank(width, height);
-  void disc(double cx, double cy, double rx, double ry, int color) {
-    for (var y = (cy - ry).floor(); y <= cy + ry; y++) {
-      for (var x = (cx - rx).floor(); x <= cx + rx; x++) {
-        final dx = (x - cx) / rx, dy = (y - cy) / ry;
-        if (dx * dx + dy * dy <= 1) _paint(image, x, y, color);
-      }
-    }
-  }
-
-  for (var y = 0; y < height; y++) {
-    for (var x = 0; x < width; x++) {
-      // Two flat bands joined by a dithered one.
-      final isLow = y > 62 || (y > 54 && (x + y).isEven);
-      _paint(image, x, y, isLow ? horizon : sky);
-    }
-  }
-  if (sun) {
-    disc(150, 30, 13, 13, 0xFFE9A8FF);
-    disc(150, 30, 10, 10, 0xFFD766FF);
-  }
-  for (final (x, y, size) in clouds) {
-    final s = size.toDouble();
-    disc(x + 0, y + 0, s * 1.6, s * .55, cloud);
-    disc(x - s * .5, y - s * .35, s * .6, s * .55, cloud);
-    disc(x + s * .35, y - s * .5, s * .75, s * .7, cloud);
-  }
-  for (var x = 0; x < width; x++) {
-    final far = 84 + 7 * sin(x / 21) + 3 * sin(x / 9 + 1);
-    final near = 97 + 5 * sin(x / 30 + 2);
-    for (var y = far.round(); y < height; y++) {
-      _paint(image, x, y, farHill);
-    }
-    for (var y = near.round(); y < height; y++) {
-      _paint(image, x, y, nearHill);
-    }
-    for (var y = 110; y < height; y++) {
-      _paint(image, x, y, grass);
-    }
-    if (x % 5 < 2) _paint(image, x, 109, grass);
+/// Paints several matrices, each one at its height, over an empty icon.
+Image _layers(List<(int, String)> layers) {
+  final image = _blank(16, 16);
+  for (final (y, rows) in layers) {
+    compositeImage(image, _full(rows), dstY: y);
   }
   return image;
 }
+
+const _cloudIcon = '''
+  .....OOOO.......
+  ....OWWkkO......
+  ...OWWkkkkOOO...
+  ..OOWkkkkkkkkO..
+  .OWWkkkkkkkkkkO.
+  .OWkkkkkkkkkkkO.
+  .OkkkkkkkkkkkKO.
+  .OKKKKKKKKKKKKO.
+  ..OOOOOOOOOOOO..''';
+final _darkCloudIcon = _cloudIcon
+    .replaceAll('k', 'u')
+    .replaceAll('K', 'U')
+    .replaceAll('W', 'k');
+
+Map<String, Image> _weatherIcons() => {
+  'weather_clear': _full('''
+    .......jj.......
+    .......jj.......
+    ..jj........jj..
+    ..jj.OOOOOO.jj..
+    ....OYYyyyyO....
+    ...OYWYyyyyyO...
+    ...OYYyyyyyyO...
+    jj.OyyyyyyyyO.jj
+    jj.OyyyyyyyyO.jj
+    ...OyyyyyyyjO...
+    ...OyyyyyyjjO...
+    ....OyyyjjjO....
+    ..jj.OOOOOO.jj..
+    ..jj........jj..
+    .......jj.......
+    .......jj.......'''),
+  'weather_clear_night': _full('''
+    ................
+    .....OOOO.......
+    ....OYYO....W...
+    ...OYYO....WWW..
+    ..OYYYO.....W...
+    ..OYYYO.........
+    .OYYYYO.........
+    .OYYYYYO........
+    .OYYYYYYO...OO..
+    .OYYYYYYYOOOYO..
+    ..OYYYYYYYYYYO..
+    ..OYYYYYYYYYO...
+    ...OYYYYYYYO....
+    ....OOYYYOO.....
+    ......OOO.......
+    ................'''),
+  'weather_partlyCloudy': _layers([
+    (
+      0,
+      '''
+      .........jj.....
+      .....jj.....jj..
+      ........OOO.....
+      .......OYYyO....
+      ......OYWYyyO.jj
+      ......OYYyyyO.jj
+      ......OyyyyyO...
+      .......OyyyO....''',
+    ),
+    (6, _cloudIcon),
+  ]),
+  'weather_partlyCloudy_night': _layers([
+    (
+      0,
+      '''
+      .......OOOO.....
+      ......OYYO......
+      .....OYYO....W..
+      .....OYYO.......
+      .....OYYYO..OO..
+      .....OYYYYOOYO..
+      .....OYYYYYYYO..
+      ......OYYYYYO...''',
+    ),
+    (6, _cloudIcon),
+  ]),
+  'weather_cloudy': _layers([(3, _cloudIcon)]),
+  'weather_fog': _layers([
+    (0, _cloudIcon),
+    (
+      10,
+      '''
+      .UUUUUUUUUU.....
+      ................
+      ....UUUUUUUUUUU.
+      ................
+      ..UUUUUUUU......''',
+    ),
+  ]),
+  'weather_rain': _layers([
+    (0, _darkCloudIcon),
+    (
+      10,
+      '''
+      ....B...B...B...
+      ...BB..BB..BB...
+      ...B...B...B....
+      ..B...B...B.....
+      .BB..BB..BB.....
+      .B...B...B......''',
+    ),
+  ]),
+  'weather_snow': _layers([
+    (0, _cloudIcon),
+    (
+      10,
+      '''
+      ...W.......W....
+      ..WWW.....WWW...
+      ...W...W...W....
+      ......WWW.......
+      .......W....W...
+      ...W............''',
+    ),
+  ]),
+  'weather_storm': _layers([
+    (0, _darkCloudIcon),
+    (
+      7,
+      '''
+      .......OOOO.....
+      ......OyyO......
+      .....OyyOOO.....
+      ....OyyyyyO.....
+      ....OOOyyO..B...
+      ..B..OyyO..BB...
+      .BB..OyO...B....
+      .B...OO.........''',
+    ),
+  ]),
+};
 
 Map<String, Image> _sprites() => {
   'soil_dry': _soil('e', 'd', 'D'),
@@ -596,85 +695,46 @@ Map<String, Image> _sprites() => {
       ......OO
       ........'''),
 
-  // Backgrounds.
-  'background_sunny': _background(
-    sky: 0xA9DCE8FF,
-    horizon: 0xD3EEEAFF,
-    farHill: 0xA9CC86FF,
-    nearHill: 0x9BC06AFF,
-    grass: 0x8DB255FF,
-    cloud: 0xFFFFFFFF,
-    clouds: [(62, 34, 11), (112, 58, 7), (190, 66, 9)],
-    sun: true,
-  ),
-  'background_cloudy': _background(
-    sky: 0xB8C4C9FF,
-    horizon: 0xD0D8D9FF,
-    farHill: 0x9DB78AFF,
-    nearHill: 0x93B273FF,
-    grass: 0x8DB255FF,
-    cloud: 0xE9EEEFFF,
-    clouds: [
-      (48, 30, 15),
-      (104, 22, 18),
-      (160, 36, 16),
-      (78, 56, 11),
-      (134, 60, 10),
-      (200, 24, 13),
-    ],
-  ),
-  'background_rain': _background(
-    sky: 0x8FA3B0FF,
-    horizon: 0xAEBCC3FF,
-    farHill: 0x84A17CFF,
-    nearHill: 0x82A268FF,
-    grass: 0x8DB255FF,
-    cloud: 0xC3CED4FF,
-    clouds: [
-      (40, 22, 19),
-      (90, 16, 22),
-      (144, 24, 20),
-      (190, 18, 19),
-      (112, 44, 14),
-      (64, 46, 11),
-    ],
-  ),
-  'background_snow': _background(
-    sky: 0xBFD0DAFF,
-    horizon: 0xDCE6EAFF,
-    farHill: 0xE3ECEFFF,
-    nearHill: 0xE8F0F3FF,
-    grass: 0xDFE9EEFF,
-    cloud: 0xF1F5F7FF,
-    clouds: [(48, 28, 16), (104, 20, 19), (164, 32, 17), (134, 56, 10)],
-  ),
+  // Weather.
+  ..._weatherIcons(),
+  ...landscapeSprites(),
 };
 
 /// Files of the Android widget: its icons, enlarged so that Android does not
-/// blur them, and the picture shown before the first game.
+/// blur them, and the pictures shown before the first game.
 Future<void> _writeWidgetFiles(Map<String, Image> sprites) async {
   const folder = 'android/app/src/main/res/drawable-nodpi';
-  for (final name in ['ready', 'thirsty', 'frost']) {
+  for (final MapEntry(key: name, value: sprite) in sprites.entries) {
+    final isIcon = ['ready', 'thirsty', 'frost'].contains(name);
+    if (!isIcon && !name.startsWith('weather_')) continue;
     final icon = copyResize(
-      sprites[name]!,
-      width: 96,
+      sprite,
+      width: sprite.width * 8,
       interpolation: Interpolation.nearest,
     );
-    File('$folder/widget_$name.png').writeAsBytesSync(encodePng(icon));
+    // Android only takes names in lower case.
+    final file = name.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (match) => '_${match[0]!.toLowerCase()}',
+    );
+    File('$folder/widget_$file.png').writeAsBytesSync(encodePng(icon));
   }
-  final garden = await drawGardenImage(
-    plots: const [
-      Plot(crop: Crop.lettuce, growth: 24),
-      Plot(crop: Crop.tomato, growth: 72),
-      Plot(crop: Crop.pumpkin, growth: 120),
-      Plot(crop: Crop.lettuce, growth: 8),
-    ],
-    scene: Scene.sunny,
-    isDay: true,
-    hasGreenhouse: false,
-    loadSprite: (name) async => encodePng(sprites[name]!),
+  Future<Uint8List> load(String name) async => encodePng(sprites[name]!);
+  File('$folder/widget_scene.png').writeAsBytesSync(
+    await drawWidgetScene(Scene.sunny, isDay: true, loadSprite: load),
   );
-  File('$folder/widget_preview.png').writeAsBytesSync(garden);
+  File('$folder/widget_garden.png').writeAsBytesSync(
+    await drawWidgetGarden(
+      const [
+        Plot(crop: Crop.lettuce, growth: 24),
+        Plot(crop: Crop.tomato, growth: 72),
+        Plot(crop: Crop.pumpkin, growth: 120),
+        Plot(crop: Crop.lettuce, growth: 8),
+      ],
+      isDay: true,
+      loadSprite: load,
+    ),
+  );
 }
 
 Future<void> main() async {

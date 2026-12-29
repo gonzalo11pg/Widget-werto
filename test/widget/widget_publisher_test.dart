@@ -14,7 +14,7 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'leaves the summary and the picture, and refreshes the widget',
+    'leaves the summary and the pictures, and refreshes the widget',
     () async {
       final calls = <MethodCall>[];
       const channel = MethodChannel('home_widget');
@@ -47,14 +47,15 @@ void main() {
         ['saveWidgetData', 'updateWidget'],
       );
       final saved = calls.first.arguments as Map;
-      expect(saved['id'], 'summary');
+      expect(saved['id'], 'summary_v2');
       final summary = jsonDecode(saved['data'] as String) as Map;
       expect(summary['city'], 'Madrid');
-      expect(
-        decodePng(File(summary['image'] as String).readAsBytesSync()),
-        isNotNull,
-      );
-      expect(directory.listSync(), hasLength(1), reason: 'no temporary files');
+      for (final key in ['scene_image', 'garden_image']) {
+        final file = File(summary[key] as String);
+        expect(decodePng(file.readAsBytesSync()), isNotNull);
+      }
+      expect(summary['has_greenhouse'], isFalse);
+      expect(directory.listSync(), hasLength(2), reason: 'no temporary files');
       expect((calls.last.arguments as Map)['android'], 'GardenWidget');
     },
   );

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:huerto/game/models.dart';
 import 'package:huerto/weather/weather_source.dart';
 
 import '../game/helpers.dart';
@@ -17,8 +18,35 @@ void main() {
     expect(report.at(start.subtract(const Duration(hours: 1))), isNull);
   });
 
-  test('withoutPast keeps from the hour in which it was fetched', () {
-    expect(report.withoutPast().hours, hours.sublist(2));
-    expect(report.withoutPast().fetchedAt, report.fetchedAt);
+  test('withoutPast keeps from one day before it was fetched', () {
+    final long = WeatherReport(
+      fetchedAt: start.add(const Duration(hours: 30, minutes: 10)),
+      hours: steadyHours(40),
+    );
+    final kept = long.withoutPast();
+    expect(kept.hours, steadyHours(34, from: 6));
+    expect(kept.fetchedAt, long.fetchedAt);
+  });
+
+  test('dayRange looks only at the day of the phone', () {
+    final noon = DateTime(2026, 3, 10, 12);
+    HourlyWeather at(DateTime time, double temperature) => HourlyWeather(
+      time: time.toUtc(),
+      temperature: temperature,
+      precipitation: 0,
+      weatherCode: 0,
+      isDay: true,
+    );
+    final report = WeatherReport(
+      fetchedAt: noon,
+      hours: [
+        at(DateTime(2026, 3, 9, 23), -20),
+        at(DateTime(2026, 3, 10), 3),
+        at(DateTime(2026, 3, 10, 23), 12),
+        at(DateTime(2026, 3, 11), 40),
+      ],
+    );
+    expect(report.dayRange(noon), (min: 3, max: 12));
+    expect(report.dayRange(noon.add(const Duration(days: 5))), isNull);
   });
 }

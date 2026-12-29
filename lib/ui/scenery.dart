@@ -37,7 +37,7 @@ class Scenery extends StatelessWidget {
               // On wide screens the sky is cropped, to keep the plots on land.
               top: min(0, size.height * 0.4 - _artHeight * pixel),
               child: Sprite(
-                Sprites.background(scene),
+                Sprites.background(scene, isDay: isDay),
                 pixel: pixel,
                 width: _artWidth,
                 height: _artHeight,

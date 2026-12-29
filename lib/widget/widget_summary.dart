@@ -1,19 +1,23 @@
 import 'package:equatable/equatable.dart';
 
+import '../game/models.dart';
 import '../game/simulation.dart';
 import '../storage/saved_game.dart';
-import '../weather/scene.dart';
+import '../weather/condition.dart';
+import '../weather/weather_source.dart';
 
-/// What the widget tells, besides the picture of the garden.
+/// What the widget tells: first the weather, then what the garden needs.
 class WidgetSummary extends Equatable {
   const WidgetSummary({
     required this.city,
-    required this.scene,
+    required this.condition,
     required this.isDay,
     required this.readyCount,
     required this.thirstyCount,
     required this.hasFrostWarning,
     this.temperature,
+    this.dayRange,
+    this.nextHours = const [],
     this.updatedAt,
   });
 
@@ -24,9 +28,11 @@ class WidgetSummary extends Equatable {
     return WidgetSummary(
       city: game.city.name,
       temperature: weather?.temperature.round(),
-      scene: weather == null
-          ? Scene.cloudy
-          : sceneFromWeatherCode(weather.weatherCode),
+      dayRange: report?.dayRange(now),
+      condition: weather == null
+          ? Condition.cloudy
+          : Condition.fromWeatherCode(weather.weatherCode),
+      nextHours: report == null ? const [] : _nextHours(report, now),
       isDay: weather?.isDay ?? true,
       readyCount: plots.where((plot) => plot.isMature).length,
       thirstyCount: plots.where((plot) => plot.isThirsty).length,
@@ -36,38 +42,62 @@ class WidgetSummary extends Equatable {
     );
   }
 
+  /// Enough for the widest widget, even if some are over when it is resized.
+  static const _hoursAhead = Duration(hours: 24);
+
+  static List<HourlyWeather> _nextHours(WeatherReport report, DateTime now) => [
+    for (final hour in report.hours)
+      if (hour.time.isAfter(now) && hour.time.isBefore(now.add(_hoursAhead)))
+        hour,
+  ];
+
   final String city;
 
   /// Whole °C. Null, like [updatedAt], if there is no weather yet.
   final int? temperature;
-  final Scene scene;
+  final ({double min, double max})? dayRange;
+  final Condition condition;
   final bool isDay;
   final int readyCount;
   final int thirstyCount;
   final bool hasFrostWarning;
   final DateTime? updatedAt;
+  final List<HourlyWeather> nextHours;
 
   /// Read by the native widget of each system.
   Map<String, Object?> toJson() => {
     'city': city,
     'temperature': temperature,
-    'scene': scene.name,
+    'min': dayRange?.min.round(),
+    'max': dayRange?.max.round(),
+    'condition': condition.name,
     'is_day': isDay,
     'ready_count': readyCount,
     'thirsty_count': thirstyCount,
     'frost_warning': hasFrostWarning,
     'updated_at': updatedAt?.millisecondsSinceEpoch,
+    'next_hours': [
+      for (final hour in nextHours)
+        {
+          'time': hour.time.millisecondsSinceEpoch,
+          'temperature': hour.temperature.round(),
+          'condition': Condition.fromWeatherCode(hour.weatherCode).name,
+          'is_day': hour.isDay,
+        },
+    ],
   };
 
   @override
   List<Object?> get props => [
     city,
     temperature,
-    scene,
+    dayRange,
+    condition,
     isDay,
     readyCount,
     thirstyCount,
     hasFrostWarning,
     updatedAt,
+    nextHours,
   ];
 }

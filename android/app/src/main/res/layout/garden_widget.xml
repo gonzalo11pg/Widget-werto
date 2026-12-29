@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- From two cells high. The sizes in dp are on purpose: the widget cannot grow with the text. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -10,103 +11,123 @@
     tools:targetApi="31">
 
     <ImageView
-        android:id="@+id/garden"
+        android:id="@+id/picture"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:src="@drawable/widget_preview" />
+        android:scaleType="fitXY" />
 
     <LinearLayout
-        android:id="@+id/labels"
+        android:id="@+id/weather"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
         android:visibility="gone">
 
-        <FrameLayout
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1">
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="@drawable/widget_label"
-                android:baselineAligned="true"
-                android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp">
-
-                <TextView
-                    android:id="@+id/temperature"
-                    style="@style/WidgetText"
-                    android:layout_marginEnd="6dp"
-                    android:textSize="20sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/place"
                     style="@style/WidgetText"
                     android:ellipsize="end"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </FrameLayout>
+                    android:textSize="15dp" />
 
-        <LinearLayout
-            android:id="@+id/counts"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/icon_large"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginEnd="8dp"
+                        android:importantForAccessibility="no" />
+
+                    <ImageView
+                        android:id="@+id/icon_medium"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:importantForAccessibility="no" />
+
+                    <ImageView
+                        android:id="@+id/icon_small"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="6dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/temperature"
+                        style="@style/WidgetText"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/condition"
+                    style="@style/WidgetText"
+                    android:ellipsize="end"
+                    android:textSize="17dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/hours_side"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+
+                <FrameLayout
+                    android:id="@+id/counts_side"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/counts_below"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/widget_label"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp">
+            android:layout_marginTop="4dp" />
 
-            <ImageView
-                android:id="@+id/frost"
-                style="@style/WidgetIcon"
-                android:layout_marginHorizontal="3dp"
-                android:contentDescription="@string/widget_frost"
-                android:src="@drawable/widget_frost" />
-
-            <ImageView
-                android:id="@+id/ready_icon"
-                style="@style/WidgetIcon"
-                android:importantForAccessibility="no"
-                android:src="@drawable/widget_ready" />
-
-            <TextView
-                android:id="@+id/ready"
-                style="@style/WidgetText"
-                android:layout_marginHorizontal="3dp"
-                android:textSize="20sp" />
-
-            <ImageView
-                android:id="@+id/thirsty_icon"
-                style="@style/WidgetIcon"
-                android:importantForAccessibility="no"
-                android:src="@drawable/widget_thirsty" />
-
-            <TextView
-                android:id="@+id/thirsty"
-                style="@style/WidgetText"
-                android:layout_marginHorizontal="3dp"
-                android:textSize="20sp" />
-        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/hours_below"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_horizontal"
+            android:orientation="horizontal" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/empty"
         style="@style/WidgetText"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="10dp"
+        android:layout_margin="8dp"
         android:background="@drawable/widget_label"
-        android:maxLines="2"
+        android:gravity="center"
+        android:maxLines="3"
         android:paddingHorizontal="10dp"
         android:paddingVertical="4dp"
         android:text="@string/widget_empty"
-        android:textSize="18sp" />
+        android:textSize="18dp" />
 </FrameLayout>

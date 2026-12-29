@@ -343,8 +343,19 @@ void main() {
       }
     }
     for (final scene in Scene.values) {
-      expectSprite(Sprites.background(scene), 216, 120);
+      for (final isDay in [true, false]) {
+        expectSprite(Sprites.background(scene, isDay: isDay), 216, 160);
+        for (final (shape, (width, height)) in Sprites.cloudSizes.indexed) {
+          expectSprite(
+            Sprites.cloud(shape, scene, isDay: isDay),
+            width,
+            height,
+          );
+        }
+      }
     }
+    expectSprite(Sprites.sun, 40, 40);
+    expectSprite(Sprites.moon, 40, 40);
     for (final name in [
       Sprites.soilDry,
       Sprites.soilWet,

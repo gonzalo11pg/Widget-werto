@@ -40,13 +40,13 @@ void main() {
       'latitude': '40.4165',
       'longitude': '-3.70256',
       'hourly': 'temperature_2m,precipitation,weather_code,is_day',
-      'past_days': '0',
+      'past_days': '1',
       'forecast_days': '2',
       'timezone': 'UTC',
     });
   });
 
-  test('asks for the past days needed, 14 at most', () async {
+  test('asks for the past days needed, from 1 to 14', () async {
     final asked = <String?>[];
     final source = OpenMeteo(
       MockClient((request) async {
@@ -62,7 +62,7 @@ void main() {
     ]) {
       await source.fetch(madrid, since: since, now: now);
     }
-    expect(asked, ['1', '7', '14', '0']);
+    expect(asked, ['1', '7', '14', '1']);
   });
 
   test('gives each hour the rain that fell during it', () async {

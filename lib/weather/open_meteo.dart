@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -38,13 +39,14 @@ class OpenMeteo implements WeatherSource {
     required DateTime since,
     required DateTime now,
   }) {
-    final pastDays = _utcDay(now).difference(_utcDay(since)).inDays;
+    // At least one, to know the whole day of the city of the player.
+    final pastDays = max(1, _utcDay(now).difference(_utcDay(since)).inDays);
     return _get(
       Uri.https('api.open-meteo.com', '/v1/forecast', {
         'latitude': '${city.latitude}',
         'longitude': '${city.longitude}',
         'hourly': 'temperature_2m,precipitation,weather_code,is_day',
-        'past_days': '${pastDays.clamp(0, Balance.maxCatchUp.inDays)}',
+        'past_days': '${min(pastDays, Balance.maxCatchUp.inDays)}',
         'forecast_days': '2',
         'timezone': 'UTC',
       }),

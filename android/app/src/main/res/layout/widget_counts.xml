@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the garden needs. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_label"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="1dp">
+
+    <ImageView
+        android:id="@+id/frost"
+        style="@style/WidgetIcon"
+        android:layout_marginHorizontal="2dp"
+        android:contentDescription="@string/widget_frost"
+        android:src="@drawable/widget_frost" />
+
+    <ImageView
+        android:id="@+id/ready_icon"
+        style="@style/WidgetIcon"
+        android:layout_marginHorizontal="2dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_ready" />
+
+    <TextView
+        android:id="@+id/ready"
+        style="@style/WidgetText"
+        android:layout_marginHorizontal="2dp"
+        android:textColor="#4A2F27"
+        android:textSize="17dp" />
+
+    <ImageView
+        android:id="@+id/thirsty_icon"
+        style="@style/WidgetIcon"
+        android:layout_marginHorizontal="2dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_thirsty" />
+
+    <TextView
+        android:id="@+id/thirsty"
+        style="@style/WidgetText"
+        android:layout_marginHorizontal="2dp"
+        android:textColor="#4A2F27"
+        android:textSize="17dp" />
+</LinearLayout>

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import '../game/balance.dart';
@@ -49,9 +51,29 @@ class WeatherReport extends Equatable {
   /// would bring nothing new.
   bool isFresh(DateTime now) => startOfHour(fetchedAt) == startOfHour(now);
 
-  /// Without the hours from before it was fetched, already simulated.
+  /// The lowest and highest temperature of the day of [now], as far as it is
+  /// known, by the clock of the phone. Null if there is none.
+  ({double min, double max})? dayRange(DateTime now) {
+    final today = now.toLocal();
+    final temperatures = [
+      for (final hour in hours)
+        if (hour.time.toLocal() case final time
+            when time.day == today.day &&
+                time.month == today.month &&
+                time.year == today.year)
+          hour.temperature,
+    ];
+    if (temperatures.isEmpty) return null;
+    return (
+      min: temperatures.reduce(math.min),
+      max: temperatures.reduce(math.max),
+    );
+  }
+
+  /// Without the hours from more than one day before it was fetched, which are
+  /// already simulated. The last day stays for [dayRange].
   WeatherReport withoutPast() {
-    final from = startOfHour(fetchedAt);
+    final from = startOfHour(fetchedAt).subtract(const Duration(days: 1));
     return WeatherReport(
       fetchedAt: fetchedAt,
       hours: [
