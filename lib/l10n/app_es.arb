@@ -1,0 +1,181 @@
+{
+  "@@locale": "es",
+  "appTitle": "Huerto",
+  "retry": "Reintentar",
+  "loadFailed": "No hemos podido abrir tu partida. Sigue guardada en el móvil: inténtalo otra vez.",
+  "saveDamaged": "Tu partida guardada estaba dañada. Hemos guardado una copia aparte.",
+  "saveFailed": "No se ha podido guardar el último cambio. Comprueba si queda espacio en el móvil.",
+  "cityTitle": "¿Dónde está tu huerto?",
+  "cityIntro": "Crecerá con el tiempo real de la ciudad que elijas.",
+  "cityHint": "Escribe una ciudad",
+  "citySearch": "Buscar",
+  "cityNotFound": "No encontramos esa ciudad. Prueba con otro nombre.",
+  "citySearchFailed": "No hemos podido buscar. Revisa la conexión e inténtalo otra vez.",
+  "cityChangeFailed": "Para mudarte hace falta conexión: antes hay que poner al día el huerto.",
+  "cityChange": "Cambiar de ciudad",
+  "sceneSunny": "Soleado",
+  "sceneClear": "Despejado",
+  "@sceneClear": {
+    "description": "Clear sky at night"
+  },
+  "sceneCloudy": "Nublado",
+  "sceneRain": "Lluvia",
+  "sceneSnow": "Nieve",
+  "temperature": "{degrees} °C",
+  "@temperature": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedAt": "Actualizado: {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineSince": "Sin conexión · dato de las {time}",
+  "@offlineSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noWeather": "Esperando el tiempo",
+  "offlineNoWeather": "Sin conexión",
+  "coins": "{count, plural, =1{1 moneda} other{{count} monedas}}",
+  "@coins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "frostWarning": "Se esperan heladas. Tus plantas agradecerían un plástico.",
+  "cropLettuce": "Lechuga",
+  "cropTomato": "Tomate",
+  "cropPumpkin": "Calabaza",
+  "stageSeed": "semilla",
+  "stageSprout": "brote",
+  "stageHalfGrown": "a medio crecer",
+  "stageMature": "lista para cosechar",
+  "plotName": "Parcela {number}",
+  "@plotName": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "plotEmpty": "vacía",
+  "plotThirsty": "tiene sed",
+  "plotAsleep": "duerme por el frío",
+  "plotPlastic": "con plástico",
+  "moisture": "humedad {percent} %",
+  "@moisture": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "actionPlant": "plantar",
+  "actionWater": "regar",
+  "actionHarvest": "cosechar",
+  "watered": "¡Regada!",
+  "harvested": "A la cesta: {crop}",
+  "@harvested": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "sowTitle": "¿Qué plantamos?",
+  "cropFacts": "{hours} h · ideal de {min} a {max} °C",
+  "@cropFacts": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cropSale": "Se vende por {price}",
+  "@cropSale": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "seedsOwned": "{count, plural, =1{Tienes 1 semilla} other{Tienes {count} semillas}}",
+  "@seedsOwned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plantOwned": "Plantar",
+  "shop": "Tienda",
+  "settings": "Ajustes",
+  "shopSell": "Tu cesta",
+  "shopBasketEmpty": "Está vacía. Cosecha algo y véndelo aquí.",
+  "sellOne": "Vender 1",
+  "sellAll": "Vender todo",
+  "quantity": "{name} ×{count}",
+  "@quantity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopSeeds": "Semillas",
+  "shopUpgrades": "Mejoras",
+  "plastic": "Plástico",
+  "plasticInfo": "+5 °C para una parcela, para siempre. Sirve con frío y no molesta con calor.",
+  "plasticChoose": "¿Qué parcela cubrimos?",
+  "plasticAll": "Todas las parcelas ya tienen plástico.",
+  "newPlot": "Parcela nueva",
+  "newPlotInfo": "Tienes {count} de {max}.",
+  "@newPlotInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "greenhouse": "Invernadero",
+  "greenhouseInfo": "+8 °C para todo el huerto. Sustituye al plástico.",
+  "owned": "Ya lo tienes",
+  "maxReached": "Al completo",
+  "buyFor": "Comprar por {price}",
+  "@buyFor": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "notEnoughCoins": "Te faltan monedas.",
+  "actionFailed": "Ahora no se puede hacer eso.",
+  "settingsCity": "Ciudad",
+  "weatherCredit": "Datos del tiempo de Open-Meteo.com, con licencia CC BY 4.0. Ciudades de GeoNames."
+}

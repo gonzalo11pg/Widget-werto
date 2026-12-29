@@ -1,0 +1,328 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:huerto/game/models.dart';
+import 'package:huerto/storage/saved_game.dart';
+import 'package:huerto/ui/app.dart';
+import 'package:huerto/ui/garden_controller.dart';
+import 'package:huerto/ui/sprite.dart';
+import 'package:huerto/weather/scene.dart';
+import 'package:image/image.dart' show decodePng;
+import 'package:material_ui/material_ui.dart';
+
+import '../fakes.dart';
+
+void main() {
+  late FakeClock clock;
+  late FakeWeather weather;
+  late MemoryStore store;
+
+  setUp(() {
+    clock = FakeClock(DateTime.utc(2026, 3, 10, 18, 20));
+    weather = FakeWeather();
+    store = MemoryStore();
+  });
+
+  Future<GardenController> open(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    tester.view
+      ..devicePixelRatio = 2
+      ..physicalSize = size * 2;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final controller = GardenController(
+      weather: weather,
+      store: store,
+      clock: clock.call,
+    );
+    await tester.pumpWidget(HuertoApp(controller: controller));
+    await tester.pumpAndSettle();
+    return controller;
+  }
+
+  SavedGame saved({
+    List<Plot> plots = const [Plot(), Plot(), Plot(), Plot()],
+    int coins = 20,
+    Map<Crop, int> harvest = const {},
+    bool hasGreenhouse = false,
+  }) => SavedGame(
+    city: madrid,
+    state: GameState(
+      plots: plots,
+      coins: coins,
+      harvest: harvest,
+      hasGreenhouse: hasGreenhouse,
+      lastSimulatedHour: DateTime.utc(2026, 3, 10, 17),
+    ),
+  );
+
+  Finder key(String name) => find.byKey(ValueKey(name));
+
+  /// Nine plots showing every situation.
+  final fullGarden = [
+    const Plot(),
+    const Plot(moisture: 0, hasPlastic: true),
+    const Plot(crop: Crop.lettuce, growth: 9, moisture: 5),
+    const Plot(crop: Crop.lettuce, growth: 24),
+    const Plot(crop: Crop.tomato, growth: 50, hasPlastic: true),
+    const Plot(crop: Crop.tomato, growth: 72),
+    const Plot(crop: Crop.pumpkin),
+    const Plot(crop: Crop.pumpkin, growth: 80),
+    const Plot(crop: Crop.pumpkin, growth: 120, hasPlastic: true),
+  ];
+
+  testWidgets('from choosing a city to selling the first harvest', (
+    tester,
+  ) async {
+    final controller = await open(tester);
+    expect(find.text('¿Dónde está tu huerto?'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'madrid');
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comunidad Autónoma de Madrid, España'));
+    await tester.pumpAndSettle();
+    expect(find.text('15 °C · Soleado'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+
+    await tester.tap(key('plot-0'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FilledButton>(key('sow-pumpkin')).onPressed,
+      isNull,
+      reason: 'costs 30 and there are 20 coins',
+    );
+    await tester.tap(key('sow-lettuce'));
+    await tester.pumpAndSettle();
+    expect(controller.state.plots.first.crop, Crop.lettuce);
+    expect(find.text('15'), findsOneWidget);
+
+    await tester.tap(key('plot-0'));
+    await tester.pumpAndSettle();
+    expect(controller.state.plots.first.moisture, 100);
+    expect(find.text('¡Regada!'), findsOneWidget);
+
+    clock.advance(const Duration(hours: 24));
+    await controller.refresh();
+    await tester.pumpAndSettle();
+    await tester.tap(key('plot-0'));
+    await tester.pumpAndSettle();
+    expect(controller.state.harvest, {Crop.lettuce: 1});
+    expect(find.text('A la cesta: Lechuga'), findsOneWidget);
+
+    // Lets the message go away, as it covers the button.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tienda'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('sell-one-lettuce'));
+    await tester.pumpAndSettle();
+    expect(controller.state.coins, 35);
+    expect(find.textContaining('Está vacía'), findsOneWidget);
+    expect(store.saved!.state, controller.state);
+  });
+
+  testWidgets('the shop sells everything it should', (tester) async {
+    tester.view.physicalSize = const Size(780, 4000);
+    store.saved = saved(
+      coins: 40 + 100 + 600 + 15,
+      harvest: {Crop.tomato: 3},
+      plots: const [
+        Plot(hasPlastic: true),
+        Plot(crop: Crop.tomato),
+        Plot(),
+        Plot(),
+      ],
+    );
+    final controller = await open(tester, size: const Size(390, 2000));
+    await tester.tap(find.text('Tienda'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(key('buy-plastic'));
+    await tester.pumpAndSettle();
+    expect(key('cover-0'), findsNothing);
+    await tester.tap(key('cover-1'));
+    await tester.pumpAndSettle();
+    expect(controller.state.plots[1].hasPlastic, isTrue);
+
+    await tester.tap(key('buy-plot'));
+    await tester.tap(key('buy-greenhouse'));
+    await tester.pumpAndSettle();
+    expect(controller.state.plots, hasLength(5));
+    expect(controller.state.hasGreenhouse, isTrue);
+    expect(key('buy-plastic'), findsNothing);
+    expect(find.text('Ya lo tienes'), findsOneWidget);
+
+    await tester.tap(key('buy-tomato'));
+    await tester.pumpAndSettle();
+    expect(controller.state.seeds, {Crop.tomato: 1});
+    expect(controller.state.coins, 0);
+    expect(tester.widget<FilledButton>(key('buy-lettuce')).onPressed, isNull);
+
+    await tester.tap(key('sell-all-tomato'));
+    await tester.pumpAndSettle();
+    expect(controller.state.coins, 165);
+  });
+
+  testWidgets('moves the garden to another city', (tester) async {
+    store.saved = saved();
+    final controller = await open(tester);
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Open-Meteo.com'), findsOneWidget);
+    await tester.tap(find.text('Cambiar de ciudad'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'oslo');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    clock.advance(const Duration(hours: 2));
+    weather.isOnline = false;
+    await tester.tap(find.text('Noruega'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('hace falta conexión'), findsOneWidget);
+    expect(controller.city, madrid);
+
+    weather.isOnline = true;
+    await tester.tap(find.text('Noruega'));
+    await tester.pumpAndSettle();
+    expect(controller.city, oslo);
+    expect(find.text('Cambiar de ciudad'), findsOneWidget);
+  });
+
+  testWidgets('explains when a city is not found or there is no connection', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No encontramos esa ciudad'), findsOneWidget);
+    weather.isOnline = false;
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No hemos podido buscar'), findsOneWidget);
+  });
+
+  testWidgets('offline it shows the last weather and can be played', (
+    tester,
+  ) async {
+    store.saved = saved();
+    final controller = await open(tester);
+    clock.advance(const Duration(hours: 3));
+    weather.isOnline = false;
+    await controller.refresh();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Sin conexión · dato de'), findsOneWidget);
+    await tester.tap(key('plot-3'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('sow-lettuce'));
+    await tester.pumpAndSettle();
+    expect(controller.state.plots[3].crop, Crop.lettuce);
+  });
+
+  testWidgets('a game that cannot be opened can be retried', (tester) async {
+    store
+      ..saved = saved()
+      ..failsToLoad = true;
+    await open(tester);
+    expect(find.textContaining('No hemos podido abrir'), findsOneWidget);
+    store.failsToLoad = false;
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Madrid'), findsOneWidget);
+  });
+
+  testWidgets('plots tell screen readers what the drawing shows', (
+    tester,
+  ) async {
+    weather.temperature = -3;
+    store.saved = saved(plots: fullGarden);
+    await open(tester);
+    String labelOf(int index) => tester.getSemantics(key('plot-$index')).label;
+    expect(labelOf(0), startsWith('Parcela 1, vacía, humedad'));
+    expect(labelOf(2), contains('tiene sed, duerme por el frío'));
+    expect(labelOf(3), contains('Lechuga, lista para cosechar'));
+    expect(labelOf(4), endsWith('con plástico'));
+    expect(find.textContaining('Se esperan heladas'), findsOneWidget);
+  });
+
+  // A small phone, a normal one, a tablet, and a phone on its side.
+  for (final size in const [
+    Size(320, 568),
+    Size(390, 844),
+    Size(820, 1180),
+    Size(844, 390),
+  ]) {
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('everything fits in $size with text at $textScale', (
+        tester,
+      ) async {
+        weather.temperature = -3;
+        store.saved = saved(
+          plots: fullGarden,
+          coins: 12345,
+          harvest: {for (final crop in Crop.values) crop: 12},
+        );
+        // An overflow makes the test fail on its own.
+        final controller = await open(tester, size: size, textScale: textScale);
+        final plot = tester.getSize(key('plot-0'));
+        expect(plot.width, greaterThanOrEqualTo(48));
+        await tester.tap(find.text('Tienda'));
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView), const Offset(0, -3000));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Ajustes'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(key('plot-0'));
+        await tester.pumpAndSettle();
+        await tester.tap(key('plot-0'));
+        await tester.pumpAndSettle();
+        expect(find.text('¿Qué plantamos?'), findsOneWidget);
+        expect(controller.state.plots, hasLength(9));
+      });
+    }
+  }
+
+  test('every sprite exists with the size of docs/arte.md', () {
+    void expectSprite(String name, int width, int height) {
+      final file = File('assets/sprites/$name.png');
+      final image = decodePng(file.readAsBytesSync())!;
+      expect((image.width, image.height), (width, height), reason: name);
+    }
+
+    for (final crop in Crop.values) {
+      for (final stage in GrowthStage.values) {
+        final isTall = crop == Crop.tomato && stage.index >= 2;
+        expectSprite(Sprites.crop(crop, stage), 16, isTall ? 24 : 16);
+      }
+    }
+    for (final scene in Scene.values) {
+      expectSprite(Sprites.background(scene), 216, 120);
+    }
+    for (final name in [
+      Sprites.soilDry,
+      Sprites.soilWet,
+      Sprites.sleeping,
+      Sprites.plastic,
+      Sprites.greenhouse,
+      Sprites.wateringCan,
+      Sprites.coin,
+      Sprites.thirsty,
+      Sprites.ready,
+      Sprites.frost,
+    ]) {
+      expectSprite(name, 16, 16);
+    }
+    expectSprite(Sprites.drop, 4, 6);
+    expectSprite(Sprites.flake, 3, 3);
+  });
+}

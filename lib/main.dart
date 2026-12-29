@@ -1,20 +1,28 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
-void main() {
-  runApp(const HuertoApp());
-}
+import 'storage/save_store.dart';
+import 'ui/app.dart';
+import 'ui/garden_controller.dart';
+import 'weather/open_meteo.dart';
 
-/// Placeholder shell. The garden screen arrives in phase 2 of the roadmap.
-class HuertoApp extends StatelessWidget {
-  const HuertoApp({super.key});
-
-  static const _name = 'Huerto';
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: _name,
-      home: Scaffold(body: Center(child: Text(_name))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Jersey 15',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
+  final directory = await getApplicationSupportDirectory();
+  runApp(
+    HuertoApp(
+      controller: GardenController(
+        weather: OpenMeteo(http.Client()),
+        store: FileSaveStore(directory),
+      ),
+    ),
+  );
 }

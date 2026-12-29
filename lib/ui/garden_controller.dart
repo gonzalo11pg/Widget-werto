@@ -32,6 +32,8 @@ class GardenController extends ChangeNotifier {
 
   GardenStatus get status => _status;
 
+  DateTime get now => _clock();
+
   /// Only while [status] is [GardenStatus.playing].
   GameState get state => _game!.state;
   City get city => _game!.city;

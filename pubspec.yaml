@@ -10,7 +10,10 @@ dependencies:
   equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   http: ^1.7.0
+  intl: ^0.20.3
   material_ui: ^1.1.0
   path_provider: ^2.1.7
 
@@ -22,3 +25,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    - assets/sprites/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Jersey15
+      fonts:
+        - asset: assets/fonts/Jersey15-Regular.ttf
