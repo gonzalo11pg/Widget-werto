@@ -5,6 +5,7 @@ import 'package:huerto/game/models.dart';
 import 'helpers.dart';
 
 void main() {
+  final now = start.add(const Duration(minutes: 20));
   const ripe = Plot(
     crop: Crop.lettuce,
     growth: 24,
@@ -18,12 +19,12 @@ void main() {
         plots: const [Plot(), Plot(moisture: 33, hasPlastic: true)],
         seeds: {Crop.tomato: 2},
       );
-      final result = plant(before, 1, Crop.tomato);
+      final result = plant(before, 1, Crop.tomato, now: now);
       expect(result.isSuccess, isTrue);
       expect(result.state.seeds, {Crop.tomato: 1});
-      expect(result.state.plots, const [
-        Plot(),
-        Plot(crop: Crop.tomato, moisture: 33, hasPlastic: true),
+      expect(result.state.plots, [
+        const Plot(),
+        Plot(crop: Crop.tomato, sownAt: start, moisture: 33, hasPlastic: true),
       ]);
     });
 
@@ -33,11 +34,11 @@ void main() {
         seeds: {Crop.tomato: 1},
       );
       expect(
-        plant(state, 0, Crop.tomato),
+        plant(state, 0, Crop.tomato, now: now),
         ActionResult.failure(state, ActionError.plotOccupied),
       );
       expect(
-        plant(state, 1, Crop.pumpkin),
+        plant(state, 1, Crop.pumpkin, now: now),
         ActionResult.failure(state, ActionError.noSeeds),
       );
     });

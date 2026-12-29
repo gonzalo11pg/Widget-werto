@@ -48,6 +48,7 @@ class HourlyWeather extends Equatable {
 class Plot extends Equatable {
   const Plot({
     this.crop,
+    this.sownAt,
     this.growth = 0,
     this.moisture = Balance.startingMoisture,
     this.hasPlastic = false,
@@ -55,6 +56,10 @@ class Plot extends Equatable {
 
   /// Null when nothing is planted.
   final Crop? crop;
+
+  /// Start of the UTC hour in which it was planted. Earlier hours, simulated
+  /// late because there was no connection, do not make it grow.
+  final DateTime? sownAt;
 
   /// Hours of growth at 100 % accumulated so far.
   final double growth;
@@ -80,17 +85,25 @@ class Plot extends Equatable {
 
   Plot copyWith({double? growth, double? moisture, bool? hasPlastic}) => Plot(
     crop: crop,
+    sownAt: sownAt,
     growth: growth ?? this.growth,
     moisture: moisture ?? this.moisture,
     hasPlastic: hasPlastic ?? this.hasPlastic,
   );
 
-  /// The same soil with a freshly sown [crop], or bare if it is null.
-  Plot replanted(Crop? crop) =>
-      Plot(crop: crop, moisture: moisture, hasPlastic: hasPlastic);
+  /// The same soil with [crop] freshly sown at [now].
+  Plot sown(Crop crop, {required DateTime now}) => Plot(
+    crop: crop,
+    sownAt: startOfHour(now),
+    moisture: moisture,
+    hasPlastic: hasPlastic,
+  );
+
+  /// The same soil with nothing planted.
+  Plot cleared() => Plot(moisture: moisture, hasPlastic: hasPlastic);
 
   @override
-  List<Object?> get props => [crop, growth, moisture, hasPlastic];
+  List<Object?> get props => [crop, sownAt, growth, moisture, hasPlastic];
 }
 
 class GameState extends Equatable {

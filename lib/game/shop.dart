@@ -29,8 +29,12 @@ ActionResult sell(GameState state, Crop crop, {int quantity = 1}) {
   );
 }
 
-/// Permanent plastic for one plot.
+/// Permanent plastic for one plot. Not sold to the owner of a greenhouse,
+/// where it would do nothing.
 ActionResult buyPlastic(GameState state, int plotIndex) {
+  if (state.hasGreenhouse) {
+    return ActionResult.failure(state, ActionError.uselessWithGreenhouse);
+  }
   final plot = state.plots[plotIndex];
   if (plot.hasPlastic) {
     return ActionResult.failure(state, ActionError.alreadyOwned);

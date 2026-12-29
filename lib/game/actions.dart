@@ -12,6 +12,7 @@ enum ActionError {
   notEnoughProduce,
   notEnoughCoins,
   alreadyOwned,
+  uselessWithGreenhouse,
   maxPlotsReached,
 }
 
@@ -33,7 +34,12 @@ class ActionResult extends Equatable {
   List<Object?> get props => [state, error];
 }
 
-ActionResult plant(GameState state, int plotIndex, Crop crop) {
+ActionResult plant(
+  GameState state,
+  int plotIndex,
+  Crop crop, {
+  required DateTime now,
+}) {
   final plot = state.plots[plotIndex];
   if (!plot.isEmpty) {
     return ActionResult.failure(state, ActionError.plotOccupied);
@@ -43,7 +49,7 @@ ActionResult plant(GameState state, int plotIndex, Crop crop) {
   }
   return ActionResult.success(
     state
-        .withPlot(plotIndex, plot.replanted(crop))
+        .withPlot(plotIndex, plot.sown(crop, now: now))
         .copyWith(seeds: {...state.seeds, crop: state.seedsOf(crop) - 1}),
   );
 }
@@ -68,7 +74,7 @@ ActionResult harvest(GameState state, int plotIndex) {
   }
   return ActionResult.success(
     state
-        .withPlot(plotIndex, plot.replanted(null))
+        .withPlot(plotIndex, plot.cleared())
         .copyWith(harvest: {...state.harvest, crop: state.harvestOf(crop) + 1}),
   );
 }

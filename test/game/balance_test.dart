@@ -14,9 +14,16 @@ void main() {
       crop.spec.idealMax,
     );
     expect(Balance.crops.keys, unorderedEquals(Crop.values));
-    expect(row(Crop.lettuce), (24, 5, 12, 5, 22));
-    expect(row(Crop.tomato), (72, 15, 50, 15, 32));
-    expect(row(Crop.pumpkin), (120, 30, 110, 15, 30));
+    expect(row(Crop.lettuce), (24, 5, 20, 5, 22));
+    expect(row(Crop.tomato), (72, 15, 55, 15, 32));
+    expect(row(Crop.pumpkin), (120, 30, 90, 15, 30));
+  });
+
+  test('the shorter the crop, the more it earns per hour', () {
+    double profit(Crop crop) =>
+        (crop.spec.salePrice - crop.spec.seedPrice) / crop.spec.hoursToMature;
+    expect(profit(Crop.lettuce), greaterThan(profit(Crop.tomato)));
+    expect(profit(Crop.tomato), greaterThan(profit(Crop.pumpkin)));
   });
 
   test('a new game has 4 empty plots and 20 coins', () {

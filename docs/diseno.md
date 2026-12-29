@@ -19,9 +19,11 @@ Se empieza con 4 parcelas y 20 monedas. Cada parcela guarda cultivo, crecimiento
 ## Cultivos de la v1
 | Cultivo | Horas para madurar | Semilla | Venta | Temperatura ideal |
 |---|---|---|---|---|
-| Lechuga | 24 | 5 | 12 | 5 a 22 °C |
-| Tomate | 72 | 15 | 50 | 15 a 32 °C |
-| Calabaza | 120 | 30 | 110 | 15 a 30 °C |
+| Lechuga | 24 | 5 | 20 | 5 a 22 °C |
+| Tomate | 72 | 15 | 55 | 15 a 32 °C |
+| Calabaza | 120 | 30 | 90 | 15 a 30 °C |
+
+Los cultivos cortos ganan más por hora, para que entrar a diario merezca la pena; los largos son cómodos para quien entra poco.
 
 Las horas son con crecimiento al 100 %. Una planta madura espera sin estropearse. Fases visuales: semilla, brote (desde un tercio del crecimiento), media (desde dos tercios) y madura (completo).
 
@@ -53,6 +55,11 @@ Los dos factores se multiplican. Regar pone la humedad a 100 y es gratis.
 | Plástico (por parcela) | 40 | +5 °C, permanente |
 | Parcela nueva | 100, y se duplica cada vez | Hasta 9 parcelas |
 | Invernadero | 600 | +8 °C en todo el huerto |
+
+Con invernadero el plástico no serviría de nada, así que deja de venderse.
+
+## Sin conexión
+Se puede jugar con normalidad. El huerto se pone al día cuando vuelve la conexión, y cada planta crece solo con las horas posteriores a plantarla.
 
 ## Aviso de helada
 Si se esperan 0 °C o menos en las próximas 24 horas y hay plantas sin proteger, el widget enseña un copo. La notificación la noche antes es opcional y viene desactivada. Tono amable: «Esta noche hiela. Tus tomates agradecerían un plástico».

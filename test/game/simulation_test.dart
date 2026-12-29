@@ -169,6 +169,18 @@ void main() {
     });
   });
 
+  test('a plant does not grow with hours from before it was sown', () {
+    // No connection for 30 hours, and planted in the 24th.
+    final sownAt = start.add(const Duration(hours: 24));
+    final state = garden(
+      plots: [Plot(crop: Crop.tomato, sownAt: sownAt)],
+    );
+    final weather = steadyHours(30, temperature: 20, precipitation: 1);
+    expect(advance(state, weather.sublist(0, 24)).plots.single.growth, 0);
+    expect(advance(state, weather).plots.single.growth, 6);
+    expect(advance(state, weather).plots.single.moisture, 100);
+  });
+
   group('advance', () {
     // Changing weather, so that the order of the hours matters.
     final day = [

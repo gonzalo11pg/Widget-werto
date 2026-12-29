@@ -27,7 +27,7 @@ test/
 - Solo se simulan horas completas: `completedHours(hours, now)` descarta la hora en curso y el pronóstico antes de llamar a `advance`. Se guarda la última hora simulada, en UTC, para no contar ninguna dos veces.
 - El resultado es el mismo avanzando 24 horas de golpe o de una en una. Debe haber un test de esto.
 - Si faltan datos, no se avanza ni se inventa clima: se reintenta después. Con un hueco en medio, se avanza hasta el hueco.
-- Antes de plantar, regar o hacer cualquier otra acción hay que simular hasta ahora, para que lo nuevo no reciba horas pasadas.
+- Sin conexión se puede jugar con el huerto atrasado. Cada planta guarda la hora en que se plantó (`sownAt`) y no crece con horas anteriores.
 - Tras una ausencia larga se simulan como mucho los últimos 14 días.
 - Si la hora del móvil va hacia atrás, no se hace nada.
 

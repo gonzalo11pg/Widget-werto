@@ -105,7 +105,7 @@ void main() {
     state = done(buySeeds(state, Crop.lettuce, quantity: 4));
     expect(state.coins, 0);
     for (var i = 0; i < 4; i++) {
-      state = done(plant(state, i, Crop.lettuce));
+      state = done(plant(state, i, Crop.lettuce, now: start));
       state = done(water(state, i));
     }
     state = advance(state, steadyHours(24, temperature: 15));
@@ -113,7 +113,7 @@ void main() {
       state = done(harvest(state, i));
     }
     state = done(sell(state, Crop.lettuce, quantity: 4));
-    expect(state.coins, 48);
+    expect(state.coins, 80);
     expect(state.plots.every((plot) => plot.isEmpty), isTrue);
   });
 }

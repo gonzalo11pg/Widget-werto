@@ -82,7 +82,8 @@ Plot _advancePlot(
   final moisture = _nextMoisture(plot.moisture, weather);
 
   final crop = plot.crop;
-  if (crop == null) return plot.copyWith(moisture: moisture);
+  final sownLater = plot.sownAt?.isAfter(weather.time) ?? false;
+  if (crop == null || sownLater) return plot.copyWith(moisture: moisture);
 
   // A cover only counts when it helps: on hot days the plant grows as if it
   // were in the open.

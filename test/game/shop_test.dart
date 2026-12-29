@@ -81,6 +81,14 @@ void main() {
     );
   });
 
+  test('plastic is not sold to the owner of a greenhouse', () {
+    final state = garden(plots: const [Plot()], coins: 99, hasGreenhouse: true);
+    expect(
+      buyPlastic(state, 0),
+      ActionResult.failure(state, ActionError.uselessWithGreenhouse),
+    );
+  });
+
   test('the greenhouse costs 600 and is bought once', () {
     final after = expectPrice(
       600,
