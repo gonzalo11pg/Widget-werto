@@ -1,10 +1,10 @@
 # Hoja de ruta
 
-## Fase 1: el huerto por dentro
-- [ ] Crear el proyecto Flutter
-- [ ] Modelos, `balance.dart` y simulación por horas
-- [ ] Plantar, regar, cosechar, vender y comprar
-- [ ] Tests de todas las reglas
+## Fase 1: el huerto por dentro (terminada)
+- [x] Crear el proyecto Flutter
+- [x] Modelos, `balance.dart` y simulación por horas
+- [x] Plantar, regar, cosechar, vender y comprar
+- [x] Tests de todas las reglas
 
 **Hecho cuando:** los tests simulan una semana de lluvia, una de calor y una de heladas, y ninguna planta muere.
 
