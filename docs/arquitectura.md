@@ -42,7 +42,7 @@ test/
 - Ciudades: `https://geocoding-api.open-meteo.com/v1/search` con `name` y `language=es`.
 - La v1 pide escribir la ciudad. Así no hace falta permiso de ubicación.
 - La lluvia que da Open-Meteo es la de la hora anterior: la de las 10 a las 11 llega en el dato de las 11. El cliente la pasa a su hora.
-- Se pide siempre al menos un día pasado, para saber la máxima y la mínima del día entero.
+- Se pide siempre al menos un día pasado, para saber la máxima y la mínima del día entero, que se ven en la app junto a las 24 horas siguientes.
 - Caché hasta el cambio de hora en el reloj, así que nunca dura más de una hora. Sin conexión se enseña el último dato con su hora.
 - Solo se simulan las horas que ya estaban completas al descargar el dato. Un pronóstico viejo nunca cuenta como clima real.
 - Al cambiar de ciudad, primero se simula hasta ahora con la antigua. Si no se puede, no se cambia.
@@ -55,17 +55,18 @@ Un archivo `save.json` con número de versión: partida, ciudad y último clima.
 ## Widget de Android
 Flutter no dibuja el widget en directo. La app deja un resumen y dos imágenes, y Kotlin los junta para el tamaño que tenga el widget.
 
-**Resumen**, todo en un JSON para no mezclar datos de dos momentos: `city`, `temperature`, `min` y `max` del día, `condition`, `is_day`, `next_hours`, `ready_count`, `thirsty_count`, `frost_warning`, `has_greenhouse`, `updated_at` y las rutas `scene_image` y `garden_image`. Si cambia de forma, cambia la clave con la que se guarda (`summary_v2`).
+**Resumen**, todo en un JSON para no mezclar datos de dos momentos: `city`, `temperature`, `condition`, `is_day`, `ready_count`, `thirsty_count`, `frost_warning`, `has_greenhouse`, `updated_at` y las rutas `scene_image` y `garden_image`. Si cambia de forma, cambia la clave con la que se guarda (`summary_v2`).
 
 **Imágenes**, compuestas en Dart puro con `image`, porque en segundo plano no hay pantalla con la que dibujar:
 - El paisaje, con el cielo y las nubes.
 - El huerto, con todas las parcelas en fila sobre fondo transparente.
 
 **Tamaños.** El tiempo es lo primero y el huerto ocupa como mucho el 38 % de abajo. Empieza en 4×2 celdas y se puede cambiar a cualquier tamaño desde 2×1 (`GardenWidget.kt` y `WidgetPicture.kt`):
-- Una fila: icono, temperatura, máxima y mínima, y avisos. Sin huerto.
+- Una fila: icono, temperatura, estado del cielo y avisos. Sin huerto.
 - Estrecho: temperatura grande, estado del cielo, avisos y huerto en una o más filas.
-- Ancho: además, las próximas horas de dos en dos, a la derecha.
-- Alto: las próximas horas pasan a una fila propia.
+- Ancho: los avisos pasan a la derecha.
+
+El widget enseña solo el tiempo de ahora. La previsión por horas y la máxima y la mínima están en la app, para no cargarlo.
 
 Los píxeles del dibujo se amplían siempre por números enteros. Los textos van en dp, no en sp, porque el widget no puede crecer con la letra.
 

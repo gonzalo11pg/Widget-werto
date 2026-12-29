@@ -43,22 +43,12 @@ void main() {
     expect(summary.toJson(), {
       'city': 'Madrid',
       'temperature': 8,
-      'min': -1,
-      'max': 8,
       'condition': 'rain',
       'is_day': false,
       'ready_count': 2,
       'thirsty_count': 1,
       'frost_warning': true,
       'updated_at': now.millisecondsSinceEpoch,
-      'next_hours': [
-        {
-          'time': start.add(const Duration(hours: 9)).millisecondsSinceEpoch,
-          'temperature': -1,
-          'condition': 'cloudy',
-          'is_day': true,
-        },
-      ],
     });
   });
 
@@ -70,8 +60,6 @@ void main() {
     expect(summary.temperature, isNull);
     expect(summary.updatedAt, isNull);
     expect(summary.condition, Condition.cloudy);
-    expect(summary.dayRange, isNull);
-    expect(summary.nextHours, isEmpty);
     expect(summary.hasFrostWarning, isFalse);
     expect(summary.readyCount, 2);
   });

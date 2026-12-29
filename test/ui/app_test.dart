@@ -282,6 +282,24 @@ void main() {
     expect(find.text('Madrid'), findsOneWidget);
   });
 
+  testWidgets('shows the forecast of the day', (tester) async {
+    weather
+      ..weatherCode = 61
+      ..temperature = 12;
+    store.saved = saved();
+    await open(tester);
+    expect(find.text('Máx. 12° · Mín. 12°'), findsOneWidget);
+    final hours = find.descendant(
+      of: key('next-hours'),
+      matching: find.text('12°'),
+    );
+    expect(hours, findsNWidgets(24));
+    expect(hours.last.hitTestable(), findsNothing);
+    await tester.drag(key('next-hours'), const Offset(-3000, 0));
+    await tester.pumpAndSettle();
+    expect(hours.last.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('everything moves, also what the player does', (tester) async {
     weather.weatherCode = 73;
     store.saved = saved(plots: fullGarden);

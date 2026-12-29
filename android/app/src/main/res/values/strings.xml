@@ -4,9 +4,6 @@
     <string name="widget_description">El tiempo y tu huerto, de un vistazo.</string>
     <string name="widget_empty">Toca para plantar tu huerto</string>
     <string name="widget_degrees">%1$d°</string>
-    <string name="widget_condition">%1$s · %2$s</string>
-    <string name="widget_range">%1$d° / %2$d°</string>
-    <string name="widget_range_spoken">%1$s, máxima de %2$d, mínima de %3$d</string>
     <string name="widget_place">%1$s · %2$s</string>
     <string name="widget_frost">Se esperan heladas</string>
     <plurals name="widget_ready">

@@ -164,24 +164,21 @@ private class WidgetViews(
         val besideNotices = !isWide && counts == R.id.counts_beside
         val widest = (width - 28 - (if (besideNotices) 110 else 0)) * 2 / 5
         val left = room - (if (counts == R.id.counts_below) 24 else 0)
-        // The temperature comes first: the hours only go below if it stays large.
-        val hoursBelow = !isRow && left >= 72 + 20 + (if (isWide) 56 else 40)
         val hasCondition = isRow || left >= 20 + 32
         val size =
             if (isRow) (if (hasCounts) 38 else 44)
-            else (left - (if (hoursBelow) 72 else 0) - (if (hasCondition) 20 else 0))
+            else (left - (if (hasCondition) 20 else 0))
                 .coerceAtMost(widest).coerceIn(28, 76)
 
         val time = formatTime(summary.getLong("updated_at"))
-        // A row has little width: the icon already tells the rest.
+        // A row has little width: the time is the least important.
         val isShort = isRow && width < 360
         views.setVisible(R.id.place, !isRow || width >= 170)
         views.text(
             R.id.place,
             if (isShort) city else context.getString(R.string.widget_place, city, time),
         )
-        val temperature = degrees(summary.getInt("temperature"))
-        views.text(R.id.temperature, temperature)
+        views.text(R.id.temperature, degrees(summary.getInt("temperature")))
         views.setTextViewTextSize(R.id.temperature, TypedValue.COMPLEX_UNIT_DIP, size.toFloat())
         val isDay = summary.getBoolean("is_day")
         val condition = summary.getString("condition")
@@ -195,53 +192,8 @@ private class WidgetViews(
         }
         views.setImageViewResource(shown, iconOf(condition, isDay))
         views.setVisible(R.id.condition, hasCondition && (!isRow || width >= 170))
-        showCondition(summary, nameOf(condition, isDay), isShort)
-
-        // What the rest takes, about.
-        val icon = if (size >= 62) 72 else if (size >= 40) 54 else 42
-        val used = 36 + icon + size * temperature.length * 42 / 100 + when {
-            isRow -> 106 + (if (hasCounts) 100 else 0)
-            counts == R.id.counts_beside -> 112
-            else -> 0
-        }
-        val hours = summary.nextHours()
-        if (hoursBelow) {
-            showHours(R.id.hours_below, hours, ((width - 28) / 48).coerceAtMost(8))
-        } else {
-            showHours(R.id.hours_side, hours, ((width - used) / 44).coerceIn(0, 6))
-        }
+        views.text(R.id.condition, nameOf(condition, isDay))
         counts?.let { showCounts(summary, it) }
-    }
-
-    private fun showCondition(summary: JSONObject, name: String, isShort: Boolean) {
-        if (summary.isNull("max")) {
-            views.text(R.id.condition, name)
-            return
-        }
-        val max = summary.getInt("max")
-        val min = summary.getInt("min")
-        val range = context.getString(R.string.widget_range, max, min)
-        views.text(
-            R.id.condition,
-            if (isShort) range else context.getString(R.string.widget_condition, name, range),
-        )
-        views.setContentDescription(
-            R.id.condition,
-            context.getString(R.string.widget_range_spoken, name, max, min),
-        )
-    }
-
-    private fun showHours(container: Int, hours: List<JSONObject>, count: Int) {
-        for (hour in hours.take(count)) {
-            val item = RemoteViews(context.packageName, R.layout.widget_hour)
-            val isDay = hour.getBoolean("is_day")
-            val condition = hour.getString("condition")
-            item.text(R.id.hour, formatHour(hour.getLong("time")))
-            item.text(R.id.hour_temperature, degrees(hour.getInt("temperature")))
-            item.setImageViewResource(R.id.hour_icon, iconOf(condition, isDay))
-            item.setContentDescription(R.id.hour_icon, nameOf(condition, isDay))
-            views.addView(container, item)
-        }
     }
 
     private fun hasCounts(summary: JSONObject) =
@@ -266,15 +218,6 @@ private class WidgetViews(
         show("ready_count", R.id.ready_icon, R.id.ready, R.plurals.widget_ready)
         show("thirsty_count", R.id.thirsty_icon, R.id.thirsty, R.plurals.widget_thirsty)
         views.addView(container, counts)
-    }
-
-    /** Every two hours, from the next one that has not started yet. */
-    private fun JSONObject.nextHours(): List<JSONObject> {
-        val hours = getJSONArray("next_hours")
-        return (0 until hours.length())
-            .map { hours.getJSONObject(it) }
-            .filter { it.getLong("time") > System.currentTimeMillis() }
-            .filterIndexed { i, _ -> i % 2 == 0 }
     }
 
     private fun iconOf(condition: String, isDay: Boolean) = when (condition) {
@@ -315,11 +258,6 @@ private class WidgetViews(
         return "$day $time"
     }
 
-    private fun formatHour(millis: Long): String {
-        val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h a"
-        return DateFormat.format(pattern, millis).toString()
-    }
-
     private fun pixels(dp: Int) = max(1, (dp * context.resources.displayMetrics.density).roundToInt())
 
     private fun RemoteViews.text(id: Int, text: String) {
@@ -336,8 +274,6 @@ private class WidgetViews(
 
         /** Where views are added. A layout may not have them all. */
         val CONTAINERS = intArrayOf(
-            R.id.hours_side,
-            R.id.hours_below,
             R.id.counts_side,
             R.id.counts_beside,
             R.id.counts_below,

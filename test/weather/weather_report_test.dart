@@ -49,4 +49,15 @@ void main() {
     expect(report.dayRange(noon), (min: 3, max: 12));
     expect(report.dayRange(noon.add(const Duration(days: 5))), isNull);
   });
+
+  test('the next hours start after the current one and cover a day', () {
+    final report = WeatherReport(
+      fetchedAt: start,
+      hours: [for (var i = -5; i < 40; i++) hourAt(i)],
+    );
+    final next = report.nextHours(start.add(const Duration(minutes: 30)));
+    expect(next.first.time, start.add(const Duration(hours: 1)));
+    expect(next, hasLength(24));
+    expect(report.nextHours(start.add(const Duration(days: 9))), isEmpty);
+  });
 }

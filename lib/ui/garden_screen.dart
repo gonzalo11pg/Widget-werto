@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/actions.dart';
+import '../game/models.dart';
 import '../l10n/app_localizations.dart';
 import '../weather/condition.dart';
 import '../weather/scene.dart';
@@ -88,7 +89,7 @@ class GardenScreen extends StatelessWidget {
                                 controller: controller,
                                 available: Size(
                                   constraints.maxWidth - 24,
-                                  constraints.maxHeight * 0.7,
+                                  constraints.maxHeight * 0.6,
                                 ),
                                 onTap: (index) => _tapPlot(context, index),
                               ),
@@ -226,6 +227,8 @@ class _WeatherPanel extends StatelessWidget {
             l10n.temperature(weather.temperature.round()),
             l10n.conditionName(condition!, isDay: weather.isDay),
           ].join(' · ');
+    final range = report?.dayRange(controller.now);
+    final nextHours = report?.nextHours(controller.now) ?? const [];
     final String status;
     if (report == null) {
       status = controller.isOffline ? l10n.offlineNoWeather : l10n.noWeather;
@@ -238,35 +241,100 @@ class _WeatherPanel extends StatelessWidget {
     return Panel(
       child: SizedBox(
         width: double.infinity,
-        // With large text, the coins go below.
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 4,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // With large text, the coins go below.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
               children: [
-                Text(controller.city.name, style: texts.titleLarge),
-                if (summary != null)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SpriteIcon(
-                        Sprites.condition(condition!, isDay: weather!.isDay),
-                        size: 28,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(controller.city.name, style: texts.titleLarge),
+                    if (summary != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SpriteIcon(
+                            Sprites.condition(
+                              condition!,
+                              isDay: weather!.isDay,
+                            ),
+                            size: 28,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(summary, style: texts.titleMedium),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(child: Text(summary, style: texts.titleMedium)),
-                    ],
-                  ),
-                Text(status, style: texts.bodySmall),
+                    if (range != null)
+                      Text(
+                        l10n.dayRange(range.max.round(), range.min.round()),
+                        style: texts.bodyMedium,
+                      ),
+                    Text(status, style: texts.bodySmall),
+                  ],
+                ),
+                CoinCount(controller.state.coins),
               ],
             ),
-            CoinCount(controller.state.coins),
+            if (nextHours.isNotEmpty) ...[
+              const Divider(height: 17),
+              _NextHours(hours: nextHours),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The forecast for one day, hour by hour. It scrolls to the side.
+class _NextHours extends StatelessWidget {
+  const _NextHours({required this.hours});
+
+  final List<HourlyWeather> hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final texts = Theme.of(context).textTheme;
+    return SingleChildScrollView(
+      key: const ValueKey('next-hours'),
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 16,
+        children: [
+          for (final hour in hours)
+            if (Condition.fromWeatherCode(hour.weatherCode)
+                case final condition)
+              Semantics(
+                label: [
+                  l10n.clockTime(hour.time),
+                  l10n.conditionName(condition, isDay: hour.isDay),
+                  l10n.temperature(hour.temperature.round()),
+                ].join(', '),
+                excludeSemantics: true,
+                child: Column(
+                  children: [
+                    Text(l10n.clockTime(hour.time), style: texts.bodySmall),
+                    SpriteIcon(
+                      Sprites.condition(condition, isDay: hour.isDay),
+                      size: 28,
+                    ),
+                    Text(
+                      l10n.shortTemperature(hour.temperature.round()),
+                      style: texts.titleSmall,
+                    ),
+                  ],
+                ),
+              ),
+        ],
       ),
     );
   }

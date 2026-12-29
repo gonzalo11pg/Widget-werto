@@ -29,6 +29,25 @@
       }
     }
   },
+  "dayRange": "Máx. {max}° · Mín. {min}°",
+  "@dayRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "shortTemperature": "{degrees}°",
+  "@shortTemperature": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
   "updatedAt": "Actualizado: {time}",
   "@updatedAt": {
     "placeholders": {

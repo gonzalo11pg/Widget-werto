@@ -48,6 +48,10 @@ extension GameTexts on AppLocalizations {
     ].join(', ');
   }
 
+  /// Only the hour of the clock, in local time.
+  String clockTime(DateTime time) =>
+      DateFormat.Hm(localeName).format(time.toLocal());
+
   /// Local time, with the date if it is not from today.
   String shortTime(DateTime time, {required DateTime now}) {
     final local = time.toLocal(), today = now.toLocal();

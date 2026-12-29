@@ -51,6 +51,15 @@ class WeatherReport extends Equatable {
   /// would bring nothing new.
   bool isFresh(DateTime now) => startOfHour(fetchedAt) == startOfHour(now);
 
+  /// What is expected after the hour of [now], for one day at most.
+  List<HourlyWeather> nextHours(DateTime now) {
+    final until = now.add(const Duration(days: 1));
+    return [
+      for (final hour in hours)
+        if (hour.time.isAfter(now) && !hour.time.isAfter(until)) hour,
+    ];
+  }
+
   /// The lowest and highest temperature of the day of [now], as far as it is
   /// known, by the clock of the phone. Null if there is none.
   ({double min, double max})? dayRange(DateTime now) {

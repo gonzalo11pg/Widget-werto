@@ -25,10 +25,10 @@
 
 **Pausa para decidir:** usarlo una semana. Si apetece mirarlo cada mañana, seguir. Si no, cambiar el juego antes de añadir nada.
 
-## Fase 4: que sea bonito
+## Fase 4: que sea bonito (terminada)
 - [x] Paisajes de día y de noche, e iconos del tiempo
 - [x] Animaciones y sonido suave
-- [ ] Ajustar la economía con lo aprendido
+- [x] Economía probada jugando: el ritmo se queda como está
 - [x] Notificación opcional de helada
 
 ## Fase 5: publicar

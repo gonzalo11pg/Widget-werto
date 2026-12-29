@@ -3,7 +3,7 @@
 Los números son un punto de partida, sin probar. Se ajustan jugando.
 
 ## La idea
-El widget es, ante todo, un widget del tiempo con un huerto dentro. Miras el tiempo, como harías igualmente, y de paso ves cómo va tu huerto. Entras un minuto, riegas, recoges, vendes, plantas y sales.
+El widget es, ante todo, un widget del tiempo con un huerto dentro. Miras el tiempo, como harías igualmente, y de paso ves cómo va tu huerto. Enseña solo el tiempo de ahora; la previsión del día está en la app. Entras un minuto, riegas, recoges, vendes, plantas y sales.
 
 **Bucle:** plantar → crece con el clima real → cosechar → vender → comprar semillas y mejoras.
 
