@@ -133,9 +133,15 @@ private class WidgetViews(
     private fun showWeather(summary: JSONObject) {
         views.setVisible(R.id.empty, false)
         views.setVisible(R.id.weather, true)
+        // The launcher may apply this over what it already shows, so everything
+        // that was added before has to go.
+        for (id in CONTAINERS) views.removeAllViews(id)
         val city = summary.getString("city")
         if (summary.isNull("temperature")) {
+            views.setVisible(R.id.place, true)
             views.text(R.id.place, city)
+            views.text(R.id.temperature, "")
+            views.setVisible(R.id.condition, false)
             views.setVisible(R.id.icon_large, false)
             views.setVisible(R.id.icon_medium, false)
             views.setVisible(R.id.icon_small, false)
@@ -174,7 +180,8 @@ private class WidgetViews(
             R.id.place,
             if (isShort) city else context.getString(R.string.widget_place, city, time),
         )
-        views.text(R.id.temperature, degrees(summary.getInt("temperature")))
+        val temperature = degrees(summary.getInt("temperature"))
+        views.text(R.id.temperature, temperature)
         views.setTextViewTextSize(R.id.temperature, TypedValue.COMPLEX_UNIT_DIP, size.toFloat())
         val isDay = summary.getBoolean("is_day")
         val condition = summary.getString("condition")
@@ -191,10 +198,11 @@ private class WidgetViews(
         showCondition(summary, nameOf(condition, isDay), isShort)
 
         // What the rest takes, about.
-        val used = size * 23 / 10 + when {
-            isRow -> 150 + (if (hasCounts) 100 else 0)
-            counts == R.id.counts_beside -> 140
-            else -> 28
+        val icon = if (size >= 62) 72 else if (size >= 40) 54 else 42
+        val used = 36 + icon + size * temperature.length * 42 / 100 + when {
+            isRow -> 106 + (if (hasCounts) 100 else 0)
+            counts == R.id.counts_beside -> 112
+            else -> 0
         }
         val hours = summary.nextHours()
         if (hoursBelow) {
@@ -325,5 +333,14 @@ private class WidgetViews(
     private companion object {
         /** From this width, in dp, there is room at the right of the temperature. */
         const val WIDE = 230
+
+        /** Where views are added. A layout may not have them all. */
+        val CONTAINERS = intArrayOf(
+            R.id.hours_side,
+            R.id.hours_below,
+            R.id.counts_side,
+            R.id.counts_beside,
+            R.id.counts_below,
+        )
     }
 }
