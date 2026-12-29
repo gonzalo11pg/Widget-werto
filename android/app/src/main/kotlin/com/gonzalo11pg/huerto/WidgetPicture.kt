@@ -39,7 +39,8 @@ class WidgetPicture(
             drawScene(canvas, width, height, fieldTop = top + SOIL_TOP * beds.scale)
             drawGarden(canvas, beds, width, top)
         } else {
-            drawScene(canvas, width, height, fieldTop = height * 4 / 5)
+            // Only the tops of the hills, below the text.
+            drawScene(canvas, width, height, fieldTop = height)
         }
         return picture
     }

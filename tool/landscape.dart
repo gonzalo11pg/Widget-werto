@@ -22,6 +22,7 @@ class _Look {
 
   /// From the top to the horizon.
   final List<int> sky;
+  // The trees are pale because the widget writes over them.
   final int farHill, nearHill, grass, tree, cloud, cloudShade;
   final List<int> flowers;
 }
@@ -32,7 +33,7 @@ const _looks = {
     farHill: 0xB4D494,
     nearHill: 0x9DC46F,
     grass: 0x8DB255,
-    tree: 0x6F9E58,
+    tree: 0x97BF7B,
     cloud: 0xFFFFFF,
     cloudShade: 0xDDF0F2,
     flowers: [0xFFF3D9, 0xF2A7A0, 0xF7D06B],
@@ -42,7 +43,7 @@ const _looks = {
     farHill: 0xA9C09A,
     nearHill: 0x97B57A,
     grass: 0x8DB255,
-    tree: 0x71956A,
+    tree: 0x90AC84,
     cloud: 0xF0F4F4,
     cloudShade: 0xD3DCDF,
     flowers: [0xFFF3D9, 0xF7D06B],
@@ -52,7 +53,7 @@ const _looks = {
     farHill: 0x8FAA8C,
     nearHill: 0x84A56F,
     grass: 0x83A852,
-    tree: 0x628560,
+    tree: 0x7C9979,
     cloud: 0xCBD6DB,
     cloudShade: 0xACBCC5,
     flowers: [0xFFF3D9],
@@ -62,7 +63,7 @@ const _looks = {
     farHill: 0xDDE8ED,
     nearHill: 0xE9F1F4,
     grass: 0xDFE9EE,
-    tree: 0x9FB8B4,
+    tree: 0xC5D5D6,
     cloud: 0xF6F9FA,
     cloudShade: 0xD9E3E8,
   ),

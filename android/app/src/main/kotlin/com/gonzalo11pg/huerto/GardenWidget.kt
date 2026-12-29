@@ -143,22 +143,37 @@ private class WidgetViews(
             return
         }
 
-        // Height left for the weather, without the line of the city.
-        val room =
-            if (isRow) height - 16
-            else (height * (1 - WidgetPicture.GARDEN_SHARE)).toInt() - 10 - 18
         val isWide = width >= WIDE
-        val hoursBelow = !isRow && room >= 62 + 20 + 44
         val hasCounts = hasCounts(summary)
-        val countsBelow = !isRow && !isWide && hasCounts
-        var forTemperature = room - (if (hoursBelow) 72 else 0) - (if (countsBelow) 24 else 0)
-        val hasCondition = isRow || forTemperature >= 20 + 32
-        if (!isRow && hasCondition) forTemperature -= 20
-        val widest = if (isRow) 44 else (width - 28) * 2 / 5
-        val size = forTemperature.coerceAtMost(widest).coerceIn(28, 76)
+        // Height for the weather, without the line of the city.
+        val room = (height * (1 - WidgetPicture.GARDEN_SHARE)).toInt() - 10 - 18
+        val counts = when {
+            !hasCounts -> null
+            isRow -> R.id.counts_side.takeIf { isWide }
+            isWide -> if (height < 165) R.id.counts_beside else R.id.counts_side
+            room >= 24 + 40 -> R.id.counts_below
+            else -> R.id.counts_beside.takeIf { width >= 200 }
+        }
+        // In a narrow widget the notices leave less for the temperature.
+        val besideNotices = !isWide && counts == R.id.counts_beside
+        val widest = (width - 28 - (if (besideNotices) 110 else 0)) * 2 / 5
+        val left = room - (if (counts == R.id.counts_below) 24 else 0)
+        // The temperature comes first: the hours only go below if it stays large.
+        val hoursBelow = !isRow && left >= 72 + 20 + (if (isWide) 56 else 40)
+        val hasCondition = isRow || left >= 20 + 32
+        val size =
+            if (isRow) (if (hasCounts) 38 else 44)
+            else (left - (if (hoursBelow) 72 else 0) - (if (hasCondition) 20 else 0))
+                .coerceAtMost(widest).coerceIn(28, 76)
 
         val time = formatTime(summary.getLong("updated_at"))
-        views.text(R.id.place, context.getString(R.string.widget_place, city, time))
+        // A row has little width: the icon already tells the rest.
+        val isShort = isRow && width < 360
+        views.setVisible(R.id.place, !isRow || width >= 170)
+        views.text(
+            R.id.place,
+            if (isShort) city else context.getString(R.string.widget_place, city, time),
+        )
         views.text(R.id.temperature, degrees(summary.getInt("temperature")))
         views.setTextViewTextSize(R.id.temperature, TypedValue.COMPLEX_UNIT_DIP, size.toFloat())
         val isDay = summary.getBoolean("is_day")
@@ -172,22 +187,25 @@ private class WidgetViews(
             views.setVisible(id, id == shown)
         }
         views.setImageViewResource(shown, iconOf(condition, isDay))
-        views.setVisible(R.id.condition, hasCondition)
-        showCondition(summary, nameOf(condition, isDay))
+        views.setVisible(R.id.condition, hasCondition && (!isRow || width >= 170))
+        showCondition(summary, nameOf(condition, isDay), isShort)
 
-        // What the temperature takes, about.
-        val used = if (isRow) size * 5 / 2 + 24 + 110 + (if (hasCounts) 90 else 0) else size * 5 / 2 + 40
+        // What the rest takes, about.
+        val used = size * 23 / 10 + when {
+            isRow -> 150 + (if (hasCounts) 100 else 0)
+            counts == R.id.counts_beside -> 140
+            else -> 28
+        }
         val hours = summary.nextHours()
         if (hoursBelow) {
-            // The hours take the width, up to the 8 of a tablet.
             showHours(R.id.hours_below, hours, ((width - 28) / 48).coerceAtMost(8))
         } else {
             showHours(R.id.hours_side, hours, ((width - used) / 44).coerceIn(0, 6))
         }
-        if (hasCounts) showCounts(summary, if (countsBelow) R.id.counts_below else R.id.counts_side)
+        counts?.let { showCounts(summary, it) }
     }
 
-    private fun showCondition(summary: JSONObject, name: String) {
+    private fun showCondition(summary: JSONObject, name: String, isShort: Boolean) {
         if (summary.isNull("max")) {
             views.text(R.id.condition, name)
             return
@@ -195,7 +213,10 @@ private class WidgetViews(
         val max = summary.getInt("max")
         val min = summary.getInt("min")
         val range = context.getString(R.string.widget_range, max, min)
-        views.text(R.id.condition, context.getString(R.string.widget_condition, name, range))
+        views.text(
+            R.id.condition,
+            if (isShort) range else context.getString(R.string.widget_condition, name, range),
+        )
         views.setContentDescription(
             R.id.condition,
             context.getString(R.string.widget_range_spoken, name, max, min),
