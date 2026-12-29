@@ -121,6 +121,28 @@ void main() {
       }
     });
 
+    test('a cover never slows a plant down', () {
+      // 18 °C is ideal for lettuce, but 23 °C and 26 °C are not.
+      expect(after(18, crop: Crop.lettuce, plastic: true), 1);
+      expect(after(18, crop: Crop.lettuce, greenhouse: true), 1);
+      for (final crop in Crop.values) {
+        for (var t = -20.0; t <= 45; t += 0.5) {
+          final bare = after(t, crop: crop);
+          final reason = '${crop.name} at $t °C';
+          expect(
+            after(t, crop: crop, plastic: true),
+            greaterThanOrEqualTo(bare),
+            reason: reason,
+          );
+          expect(
+            after(t, crop: crop, greenhouse: true),
+            greaterThanOrEqualTo(bare),
+            reason: reason,
+          );
+        }
+      }
+    });
+
     test('a crop matures in the hours of its table and then waits', () {
       for (final crop in Crop.values) {
         final hours = crop.spec.hoursToMature.toInt();

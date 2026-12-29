@@ -30,7 +30,7 @@ Si el jugador no puede pagar una semilla de lechuga y no tiene semillas, ni plan
 ## Clima
 Se simula hora a hora, en este orden:
 
-1. **Temperatura de la parcela** = temperatura real + 5 °C con plástico, u 8 °C con invernadero (no se suman).
+1. **Temperatura de la parcela** = temperatura real + 5 °C con plástico, u 8 °C con invernadero (no se suman). La cubierta solo cuenta cuando ayuda: si con ella la planta crecería menos que al aire libre, se usa la temperatura real.
 2. **Humedad**: baja 1 punto por hora, más 0,1 por cada grado por encima de 10 °C de temperatura real, para que cubrir no reseque. Sube 10 puntos por cada mm de lluvia. Siempre entre 0 y 100. La lluvia también riega bajo el plástico y el invernadero: es una licencia para que cubrir nunca perjudique.
 3. **Crecimiento de esa hora** = factor de temperatura × factor de humedad.
 

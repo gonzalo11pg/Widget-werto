@@ -79,19 +79,23 @@ Plot _advancePlot(
   HourlyWeather weather, {
   required bool hasGreenhouse,
 }) {
-  final temperature = plotTemperature(
-    plot,
-    weather.temperature,
-    hasGreenhouse: hasGreenhouse,
-  );
   final moisture = _nextMoisture(plot.moisture, weather);
 
   final crop = plot.crop;
   if (crop == null) return plot.copyWith(moisture: moisture);
 
-  final growth =
-      plot.growth +
-      _temperatureFactor(crop.spec, temperature) * _moistureFactor(moisture);
+  // A cover only counts when it helps: on hot days the plant grows as if it
+  // were in the open.
+  final covered = plotTemperature(
+    plot,
+    weather.temperature,
+    hasGreenhouse: hasGreenhouse,
+  );
+  final temperatureFactor = max(
+    _temperatureFactor(crop.spec, weather.temperature),
+    _temperatureFactor(crop.spec, covered),
+  );
+  final growth = plot.growth + temperatureFactor * _moistureFactor(moisture);
   return plot.copyWith(
     moisture: moisture,
     growth: min(growth, crop.spec.hoursToMature),
