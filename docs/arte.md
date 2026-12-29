@@ -39,6 +39,9 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 
 Los dibuja `tool/generate_sprites.dart` desde matrices de píxeles, y los paisajes `tool/landscape.dart` con formas simples. Los fondos miden 216×160 y se recortan por los lados. Para cambiar uno por otro dibujado a mano basta con mantener el nombre de archivo, por ejemplo `tomato_2.png`, y quitarlo del generador.
 
+## Icono de la app
+Un brote que sale de la tierra con el sol detrás: el huerto y el tiempo. Lo dibuja `tool/app_icon.dart` para Android, iOS y las tiendas (`store/`), junto con la imagen de cabecera de Google Play. Android puede recortar los bordes, así que lo importante está en el centro.
+
 ## Animación
 Solo dentro de la app, a 15 pasos por segundo: vaivén de las plantas, nubes, lluvia y nieve. Al plantar, regar y cosechar hay un efecto breve, y las monedas se cuentan una a una. Todo se para si el móvil pide menos movimiento o la pantalla no se ve. El widget es una imagen fija.
 

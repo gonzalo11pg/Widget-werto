@@ -5,6 +5,8 @@ Un huerto cozy en pixel art que crece con el tiempo real de tu ciudad. Está en 
 - [Diseño del juego](docs/diseno.md)
 - [Arquitectura](docs/arquitectura.md)
 - [Arte](docs/arte.md)
+- [Publicar](docs/publicar.md)
+- [Política de privacidad](docs/privacidad.md)
 
 ## Desarrollo
 

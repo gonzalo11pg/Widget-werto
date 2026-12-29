@@ -269,5 +269,7 @@
       }
     }
   },
+  "privacy": "Privacidad",
+  "privacyInfo": "Sin cuentas, anuncios ni seguimiento. Tu partida se guarda en el móvil. Solo se envía a Open-Meteo la ciudad que buscas o eliges, para saber qué tiempo hace. Política completa: github.com/gonzalo11pg/Widget-werto",
   "weatherCredit": "Datos del tiempo de Open-Meteo.com, con licencia CC BY 4.0. Ciudades de GeoNames."
 }

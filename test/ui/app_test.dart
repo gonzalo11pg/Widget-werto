@@ -294,6 +294,7 @@ void main() {
     await tester.tap(find.byTooltip('Ajustes'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Open-Meteo.com'), findsOneWidget);
+    expect(find.textContaining('Política completa'), findsOneWidget);
     await tester.tap(find.text('Cambiar de ciudad'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'oslo');

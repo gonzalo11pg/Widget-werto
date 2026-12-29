@@ -33,9 +33,13 @@
 - [x] Mejoras de la auditoría: tiempo que falta, cesta en el huerto, pistas y elegir la parcela del plástico tocándola
 
 ## Fase 5: publicar
-- [ ] Nombre e icono
-- [ ] Licencia del servicio del clima
-- [ ] Política de privacidad y ficha de Google Play
+- [x] Icono
+- [ ] Nombre
+- [x] Licencia del servicio del clima: gratis y sin anuncios
+- [x] Política de privacidad
+- [ ] Clave para firmar
+- [ ] Capturas y ficha de Google Play, en [publicar.md](publicar.md)
+- [ ] Prueba cerrada con 12 personas durante 14 días
 
 ## Fase 6: iOS
 - [ ] Widget en SwiftUI con el mismo resumen

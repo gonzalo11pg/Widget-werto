@@ -47,7 +47,7 @@ test/
 - Solo se simulan las horas que ya estaban completas al descargar el dato. Un pronóstico viejo nunca cuenta como clima real.
 - Al cambiar de ciudad, primero se simula hasta ahora con la antigua. Si no se puede, no se cambia.
 
-**Licencia, por confirmar antes de publicar:** el acceso gratuito de Open-Meteo está pensado para uso no comercial, con límite de llamadas y citando la fuente. Si la app lleva anuncios o es de pago, hay que revisar sus condiciones y seguramente contratar un plan. El cliente va detrás de una interfaz `WeatherSource` para poder cambiar de proveedor.
+**Licencia:** la app es gratis, sin anuncios ni compras, así que usa el acceso gratuito de Open-Meteo, que es solo para uso no comercial. Sus [condiciones](https://open-meteo.com/en/terms) piden menos de 10.000 llamadas al día, 5.000 por hora y 600 por minuto, y citar la fuente (CC BY 4.0), que se hace en Ajustes. Si algún día la app ganara dinero, habría que contratar un plan. El cliente va detrás de una interfaz `WeatherSource` para poder cambiar de proveedor.
 
 ## Guardado
 Un archivo `save.json` con número de versión: partida, ciudad y último clima. Se escribe en un temporal y se renombra, para que un cierre a medias no rompa nada. Si no se entiende, se aparta como `save.damaged-N.json` y nunca se borra. El último clima que consigue la tarea en segundo plano va aparte, en `weather.json`; la app lo usa al abrir si es más nuevo que el suyo. Los ajustes van en `settings.json`; si se dañan, vuelven a los iniciales.
