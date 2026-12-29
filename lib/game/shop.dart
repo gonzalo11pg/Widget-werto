@@ -45,6 +45,21 @@ ActionResult sell(GameState state, Crop crop, {int quantity = 1}) {
   );
 }
 
+/// What everything in the basket is worth.
+int basketValue(GameState state) => [
+  for (final MapEntry(key: crop, value: count) in state.harvest.entries)
+    crop.spec.salePrice * count,
+].fold(0, (total, value) => total + value);
+
+ActionResult sellAll(GameState state) => state.harvest.isEmpty
+    ? ActionResult.failure(state, ActionError.notEnoughProduce)
+    : ActionResult.success(
+        state.copyWith(
+          coins: state.coins + basketValue(state),
+          harvest: const {},
+        ),
+      );
+
 /// Permanent plastic for one plot. Not sold to the owner of a greenhouse,
 /// where it would do nothing.
 ActionResult buyPlastic(GameState state, int plotIndex) {

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:huerto/game/actions.dart';
 import 'package:huerto/game/models.dart';
 import 'package:huerto/storage/save_store.dart';
+import 'package:huerto/storage/saved_game.dart';
 import 'package:huerto/ui/garden_controller.dart';
 import 'package:huerto/weather/weather_source.dart';
 
@@ -99,7 +100,7 @@ void main() {
 
       final controller = open();
       await controller.start();
-      expect(controller.isOffline, isTrue);
+      expect(controller.weatherProblem, WeatherProblem.offline);
       expect(controller.report!.fetchedAt, fetchedAt);
       expect(controller.weatherNow, isNotNull);
       expect(controller.state.lastSimulatedHour, DateTime.utc(2026, 3, 10, 17));
@@ -110,10 +111,27 @@ void main() {
       clock.advance(const Duration(hours: 2));
       weather.isOnline = true;
       expect(await controller.refresh(), isTrue);
-      expect(controller.isOffline, isFalse);
+      expect(controller.weatherProblem, isNull);
       expect(controller.state.plots.first.growth, 2);
     },
   );
+
+  test('starts with the weather that the background task left', () async {
+    await newGameIn(madrid);
+    store.weather = CachedWeather(
+      city: madrid,
+      report: await weather.fetch(
+        madrid,
+        since: clock.now,
+        now: clock.now.add(const Duration(hours: 5)),
+      ),
+    );
+    weather.isOnline = false;
+    clock.advance(const Duration(hours: 6));
+    final controller = open();
+    await controller.start();
+    expect(controller.state.lastSimulatedHour, DateTime.utc(2026, 3, 10, 22));
+  });
 
   test('a game can start with no weather and catch up later', () async {
     final controller = open();
@@ -146,7 +164,7 @@ void main() {
   });
 
   group('changing city', () {
-    setUp(() => weather.temperatureOf.addAll({madrid: 15, oslo: -10}));
+    setUp(() => weather.temperatureOf.addAll({madrid: 15, oslo: -4}));
 
     test('applies first the hours lived in the old one', () async {
       final controller = await newGameIn(madrid);
@@ -156,7 +174,7 @@ void main() {
       expect(await controller.chooseCity(oslo), isTrue);
       expect(controller.city, oslo);
       expect(controller.state.plots.first.growth, 5);
-      expect(controller.weatherNow!.temperature, -10);
+      expect(controller.weatherNow!.temperature, -4);
 
       clock.advance(const Duration(hours: 5));
       await controller.refresh();

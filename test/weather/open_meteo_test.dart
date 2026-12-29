@@ -144,7 +144,16 @@ void main() {
       );
       await expectLater(
         source.fetch(madrid, since: now, now: now),
-        throwsA(isA<WeatherException>()),
+        throwsA(
+          isA<WeatherException>().having(
+            (error) => error.problem,
+            'problem',
+            // To blame the service and not the connection of the player.
+            const {'no connection', 'timeout'}.contains(name)
+                ? WeatherProblem.offline
+                : WeatherProblem.service,
+          ),
+        ),
         reason: name,
       );
     }

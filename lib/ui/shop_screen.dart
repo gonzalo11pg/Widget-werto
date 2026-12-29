@@ -5,46 +5,17 @@ import '../game/models.dart';
 import '../game/shop.dart' show nextPlotPrice;
 import '../l10n/app_localizations.dart';
 import 'garden_controller.dart';
-import 'garden_screen.dart' show CoinCount, showError;
+import 'garden_screen.dart' show CoinCount;
 import 'sow_sheet.dart';
 import 'sprite.dart';
 import 'texts.dart';
 
+/// The shop. It closes with true if the player wants plastic: the plot is chosen
+/// in the garden.
 class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key, required this.controller});
 
   final GardenController controller;
-
-  Future<void> _buyPlastic(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final plots = controller.state.plots;
-    final index = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.plasticChoose),
-        children: [
-          for (final (i, plot) in plots.indexed)
-            if (!plot.hasPlastic)
-              SimpleDialogOption(
-                key: ValueKey('cover-$i'),
-                onPressed: () => Navigator.of(context).pop(i),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 32),
-                  child: Text(
-                    '${l10n.plotName(i + 1)}: '
-                    '${switch (plot.crop) {
-                      null => l10n.plotEmpty,
-                      final crop => l10n.cropName(crop),
-                    }}',
-                  ),
-                ),
-              ),
-        ],
-      ),
-    );
-    if (index == null || !context.mounted) return;
-    showError(context, controller.buyPlastic(index));
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -121,7 +92,7 @@ class ShopScreen extends StatelessWidget {
                       : buy(
                           'buy-plastic',
                           Balance.plasticPrice,
-                          () => _buyPlastic(context),
+                          () => Navigator.of(context).pop(true),
                         ),
                 ),
               ItemRow(

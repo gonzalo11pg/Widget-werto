@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:huerto/game/actions.dart';
 import 'package:huerto/game/models.dart';
 import 'package:huerto/game/simulation.dart';
 
@@ -230,14 +231,32 @@ void main() {
     });
 
     test('waits if the next hour is missing', () {
-      expect(advance(sown, day.sublist(1)), sown);
+      expect(advance(sown, day.sublist(1, 6)), sown);
     });
 
     test('stops at a gap and goes on once it is filled', () {
-      final withGap = [...day]..removeAt(10);
+      final withGap = day.sublist(0, 16)..removeAt(10);
       final stopped = advance(sown, withGap);
       expect(stopped, advance(sown, day.sublist(0, 10)));
       expect(advance(stopped, day), advance(sown, day));
+    });
+
+    test('an hour that never comes does not freeze the garden', () {
+      // As if it had been like the next one, but dry.
+      final rainy = steadyHours(24, temperature: 20, precipitation: 1);
+      final filled = [...rainy]..[10] = hourAt(10, temperature: 20);
+      final withGap = [...rainy]..removeAt(10);
+      final all = advance(sown, withGap);
+      expect(all, advance(sown, filled));
+      expect(all.lastSimulatedHour, rainy.last.time);
+
+      // The same, asking every hour.
+      var hourly = sown;
+      for (var i = 1; i <= withGap.length; i++) {
+        hourly = advance(hourly, withGap.sublist(0, i));
+      }
+      expect(hourly, all);
+      expect(advance(sown, rainy.sublist(8)), isNot(sown));
     });
 
     test('after a long absence only the last 14 days count', () {
@@ -319,6 +338,69 @@ void main() {
     expect(crop(18, 5, const [Plot()]), isNull);
   });
 
+  group('time to mature', () {
+    Duration? left(
+      Plot plot,
+      List<HourlyWeather> hours, {
+      DateTime? now,
+      bool hasGreenhouse = false,
+    }) => timeToMature(
+      garden(plots: [plot], hasGreenhouse: hasGreenhouse),
+      0,
+      hours,
+      now: now ?? start,
+    );
+    const lettuce = Plot(crop: Crop.lettuce, moisture: 0);
+    const tomato = Plot(crop: Crop.tomato);
+
+    test('is what the plant needs if it is watered', () {
+      final hours = steadyHours(30, temperature: 20);
+      expect(left(lettuce, hours), const Duration(hours: 24));
+      expect(
+        left(lettuce, hours, now: start.add(const Duration(minutes: 30))),
+        const Duration(hours: 23, minutes: 30),
+      );
+      final cold = steadyHours(30, temperature: 2);
+      expect(left(lettuce, cold), const Duration(hours: 48));
+      expect(left(const Plot(), hours), isNull);
+      expect(left(lettuce, const []), isNull);
+    });
+
+    test('matches the real simulation', () {
+      final hours = [
+        for (var i = 0; i < 48; i++) hourAt(i, temperature: i % 24 - 4.0),
+      ];
+      final time = left(lettuce, hours)!.inHours;
+      GameState after(int count) {
+        var state = garden(plots: const [lettuce]);
+        for (final hour in hours.take(count)) {
+          state = advance(water(state, 0).state, [hour]);
+        }
+        return state;
+      }
+
+      expect(after(time).plots.single.isMature, isTrue);
+      expect(after(time - 1).plots.single.isMature, isFalse);
+    });
+
+    test('takes the days after the forecast as the last one', () {
+      final hours = [
+        ...steadyHours(24, temperature: -10),
+        ...steadyHours(24, from: 24, temperature: 20),
+      ];
+      expect(left(tomato, hours), const Duration(hours: 24 + 72));
+    });
+
+    test('is unknown while the cold does not let it grow', () {
+      final frozen = steadyHours(30, temperature: -6);
+      expect(left(tomato, frozen), isNull);
+      expect(
+        left(tomato, frozen, hasGreenhouse: true),
+        const Duration(hours: 144),
+      );
+    });
+  });
+
   group('frost warning', () {
     const tomato = Plot(crop: Crop.tomato);
     final now = start.add(const Duration(minutes: 30));
@@ -330,6 +412,14 @@ void main() {
       expect(warns(state, [hourAt(5, temperature: 0)]), isTrue);
       expect(warns(state, [hourAt(5, temperature: 0.1)]), isFalse);
       expect(warns(state, []), isFalse);
+    });
+
+    test('says nothing of a frost too strong for plastic', () {
+      final state = garden(plots: const [tomato]);
+      final strong = hourAt(5, temperature: -5);
+      expect(warns(state, [strong]), isFalse);
+      expect(warns(state, [hourAt(5, temperature: -4.9)]), isTrue);
+      expect(warns(state, [strong, hourAt(9, temperature: -1)]), isTrue);
     });
 
     test('only looks at the next 24 hours', () {

@@ -45,6 +45,31 @@ void main() {
     ),
   );
 
+  test('keeps the weather of the background apart from the game', () async {
+    expect(await store.loadWeather(), isNull);
+    final weather = CachedWeather(city: oslo, report: game.report!);
+    await store.saveWeather(weather);
+    expect(await store.loadWeather(), weather);
+    expect(await store.peek(), isNull);
+    file('weather.json').writeAsStringSync('{"city": 3}');
+    expect(await store.loadWeather(), isNull);
+  });
+
+  test('takes only newer weather of the same city', () {
+    CachedWeather cached(City city, int minutes) => CachedWeather(
+      city: city,
+      report: WeatherReport(
+        fetchedAt: start.add(Duration(hours: 2, minutes: minutes)),
+        hours: steadyHours(30),
+      ),
+    );
+    expect(game.withNewerWeather(null), same(game));
+    expect(game.withNewerWeather(cached(oslo, 5)), same(game));
+    expect(game.withNewerWeather(cached(madrid, -119)), same(game));
+    final newer = game.withNewerWeather(cached(madrid, 5));
+    expect(newer.state.lastSimulatedHour, start.add(const Duration(hours: 1)));
+  });
+
   test('there is nothing at first', () async {
     expect(await store.load(), (game: null, wasDamaged: false));
   });

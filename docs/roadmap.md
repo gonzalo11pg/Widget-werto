@@ -30,6 +30,7 @@
 - [x] Animaciones y sonido suave
 - [x] Economía probada jugando: el ritmo se queda como está
 - [x] Notificación opcional de helada
+- [x] Mejoras de la auditoría: tiempo que falta, cesta en el huerto, pistas y elegir la parcela del plástico tocándola
 
 ## Fase 5: publicar
 - [ ] Nombre e icono

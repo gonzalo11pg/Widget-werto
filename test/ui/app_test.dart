@@ -8,6 +8,7 @@ import 'package:huerto/ui/app.dart';
 import 'package:huerto/ui/garden_controller.dart';
 import 'package:huerto/ui/sprite.dart';
 import 'package:huerto/weather/scene.dart';
+import 'package:huerto/weather/weather_source.dart';
 import 'package:image/image.dart' show decodePng;
 import 'package:material_ui/material_ui.dart';
 
@@ -128,7 +129,11 @@ void main() {
     await tester.tap(key('plot-0'));
     await tester.pumpAndSettle();
     expect(controller.state.plots.first.moisture, 100);
-    expect(find.text('¡Regada!'), findsOneWidget);
+    expect(find.textContaining('Humedad: del 50 al 100 %'), findsOneWidget);
+    expect(
+      find.textContaining('Estará lista en unas 24 horas'),
+      findsOneWidget,
+    );
 
     clock.advance(const Duration(hours: 24));
     await controller.refresh();
@@ -139,7 +144,7 @@ void main() {
     expect(find.text('A la cesta: Lechuga'), findsOneWidget);
 
     // Lets the message go away, as it covers the button.
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tienda'));
     await tester.pumpAndSettle();
@@ -168,10 +173,18 @@ void main() {
 
     await tester.tap(key('buy-plastic'));
     await tester.pumpAndSettle();
-    expect(key('cover-0'), findsNothing);
-    await tester.tap(key('cover-1'));
+    // It is chosen in the garden.
+    expect(find.textContaining('Toca la parcela'), findsOneWidget);
+    await tester.tap(key('plot-0'));
+    await tester.pump();
+    expect(find.textContaining('ya tiene plástico'), findsOneWidget);
+    await tester.tap(key('plot-1'));
     await tester.pumpAndSettle();
     expect(controller.state.plots[1].hasPlastic, isTrue);
+    expect(controller.state.plots[1].moisture, lessThan(100));
+    expect(find.textContaining('Toca la parcela'), findsNothing);
+    await tester.tap(find.text('Tienda'));
+    await tester.pumpAndSettle();
 
     await tester.tap(key('buy-plot'));
     await tester.tap(key('buy-greenhouse'));
@@ -190,6 +203,89 @@ void main() {
     await tester.tap(key('sell-all-tomato'));
     await tester.pumpAndSettle();
     expect(controller.state.coins, 165);
+  });
+
+  testWidgets('covering a plot can be cancelled', (tester) async {
+    store.saved = saved(coins: 50);
+    final controller = await open(tester, size: const Size(390, 2000));
+    for (final cancel in [
+      () => tester.tap(find.text('Cancelar')),
+      () => tester.binding.handlePopRoute(),
+    ]) {
+      await tester.tap(find.text('Tienda'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('buy-plastic'));
+      await tester.pumpAndSettle();
+      await cancel();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Toca la parcela'), findsNothing);
+      expect(find.text('Tienda'), findsOneWidget);
+    }
+    expect(controller.state.coins, 50);
+  });
+
+  testWidgets('sells the basket without leaving the garden', (tester) async {
+    store.saved = saved(harvest: {Crop.lettuce: 2, Crop.tomato: 1});
+    final controller = await open(tester);
+    await tester.tap(key('basket'));
+    await tester.pumpAndSettle();
+    await tester.tap(key('basket-sell-lettuce'));
+    await tester.pumpAndSettle();
+    expect(controller.state.coins, 40);
+    // Twice, as an impatient player would.
+    final all = find.text('Vender todo por 75');
+    await tester.tap(all);
+    await tester.tap(all, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(controller.state.coins, 115);
+    expect(key('basket'), findsNothing);
+    expect(find.text('Tienda'), findsOneWidget);
+  });
+
+  testWidgets('tells what to do when nothing is growing', (tester) async {
+    store.saved = saved(coins: 4, harvest: {Crop.lettuce: 1});
+    final controller = await open(tester);
+    expect(find.textContaining('Vende tu cosecha'), findsOneWidget);
+    controller.sellAll();
+    await tester.pumpAndSettle();
+    expect(find.text('Toca una parcela para plantar.'), findsOneWidget);
+    controller.plant(0, Crop.lettuce);
+    await tester.pumpAndSettle();
+    expect(find.text('Toca una parcela para plantar.'), findsNothing);
+  });
+
+  testWidgets('says that a plant waits for the cold to end', (tester) async {
+    weather.temperature = -9;
+    store.saved = saved(plots: const [Plot(crop: Crop.tomato)]);
+    await open(tester);
+    expect(find.textContaining('Se esperan heladas'), findsNothing);
+    await tester.tap(key('plot-0'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Duerme por el frío'), findsOneWidget);
+  });
+
+  testWidgets('does not blame the connection if the service fails', (
+    tester,
+  ) async {
+    weather
+      ..isOnline = false
+      ..problem = WeatherProblem.service;
+    await open(tester);
+    await tester.enterText(find.byType(TextField), 'madrid');
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('El servicio del tiempo'), findsOneWidget);
+
+    weather.isOnline = true;
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comunidad Autónoma de Madrid, España'));
+    await tester.pumpAndSettle();
+    clock.advance(const Duration(hours: 2));
+    weather.isOnline = false;
+    await tester.pump(const Duration(minutes: 5));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no responde · dato de las'), findsOneWidget);
   });
 
   testWidgets('moves the garden to another city', (tester) async {
@@ -425,8 +521,6 @@ void main() {
         );
         // An overflow makes the test fail on its own.
         final controller = await open(tester, size: size, textScale: textScale);
-        final plot = tester.getSize(key('plot-0'));
-        expect(plot.width, greaterThanOrEqualTo(48));
         await tester.tap(find.text('Tienda'));
         await tester.pumpAndSettle();
         await tester.drag(find.byType(ListView), const Offset(0, -3000));
@@ -437,7 +531,16 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
+        if (key('plot-0').evaluate().isEmpty) {
+          await tester.drag(
+            find.byType(CustomScrollView),
+            const Offset(0, -3000),
+          );
+          await tester.pumpAndSettle();
+        }
         await tester.ensureVisible(key('plot-0'));
+        final plot = tester.getSize(key('plot-0'));
+        expect(plot.width, greaterThanOrEqualTo(48));
         await tester.pumpAndSettle();
         await tester.tap(key('plot-0'));
         await tester.pumpAndSettle();
@@ -481,6 +584,7 @@ void main() {
       Sprites.plastic,
       Sprites.greenhouse,
       Sprites.wateringCan,
+      Sprites.basket,
       Sprites.coin,
       Sprites.thirsty,
       Sprites.ready,

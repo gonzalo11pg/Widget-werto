@@ -22,19 +22,22 @@ class SavedGame extends Equatable {
     report: report.withoutPast(),
   );
 
+  /// The same game with [weather], if it is from this city and newer.
+  SavedGame withNewerWeather(CachedWeather? weather) {
+    if (weather == null || weather.city != city) return this;
+    final known = report;
+    return known == null || weather.report.fetchedAt.isAfter(known.fetchedAt)
+        ? caughtUp(weather.report)
+        : this;
+  }
+
   /// The first hour not simulated yet.
   DateTime get nextHour =>
       state.lastSimulatedHour.add(const Duration(hours: 1));
 
   Map<String, dynamic> toJson() => {
     'version': version,
-    'city': {
-      'name': city.name,
-      'region': city.region,
-      'country': city.country,
-      'latitude': city.latitude,
-      'longitude': city.longitude,
-    },
+    'city': _cityToJson(city),
     'state': {
       'coins': state.coins,
       'hasGreenhouse': state.hasGreenhouse,
@@ -54,19 +57,7 @@ class SavedGame extends Equatable {
     },
     'report': switch (report) {
       null => null,
-      final report => {
-        'fetchedAt': report.fetchedAt.toIso8601String(),
-        'hours': [
-          for (final hour in report.hours)
-            {
-              'time': hour.time.toIso8601String(),
-              'temperature': hour.temperature,
-              'precipitation': hour.precipitation,
-              'weatherCode': hour.weatherCode,
-              'isDay': hour.isDay,
-            },
-        ],
-      },
+      final report => _reportToJson(report),
     },
   };
 
@@ -92,6 +83,28 @@ class SavedGame extends Equatable {
       throw FormatException('$error');
     }
   }
+
+  static Map<String, dynamic> _cityToJson(City city) => {
+    'name': city.name,
+    'region': city.region,
+    'country': city.country,
+    'latitude': city.latitude,
+    'longitude': city.longitude,
+  };
+
+  static Map<String, dynamic> _reportToJson(WeatherReport report) => {
+    'fetchedAt': report.fetchedAt.toIso8601String(),
+    'hours': [
+      for (final hour in report.hours)
+        {
+          'time': hour.time.toIso8601String(),
+          'temperature': hour.temperature,
+          'precipitation': hour.precipitation,
+          'weatherCode': hour.weatherCode,
+          'isDay': hour.isDay,
+        },
+    ],
+  };
 
   static City _city(Map<String, dynamic> json) => City(
     name: json['name'] as String,
@@ -152,4 +165,36 @@ class SavedGame extends Equatable {
 
   @override
   List<Object?> get props => [state, city, report];
+}
+
+/// The last weather that the background task got. It is kept apart from the
+/// game, which only the app writes.
+class CachedWeather extends Equatable {
+  const CachedWeather({required this.city, required this.report});
+
+  final City city;
+
+  /// Whole, with the hours that the game may not have simulated yet.
+  final WeatherReport report;
+
+  Map<String, dynamic> toJson() => {
+    'city': SavedGame._cityToJson(city),
+    'report': SavedGame._reportToJson(report),
+  };
+
+  /// Throws [FormatException] if [json] cannot be understood.
+  factory CachedWeather.fromJson(Object? json) {
+    try {
+      final root = json as Map<String, dynamic>;
+      return CachedWeather(
+        city: SavedGame._city(root['city'] as Map<String, dynamic>),
+        report: SavedGame._report(root['report'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('$error');
+    }
+  }
+
+  @override
+  List<Object?> get props => [city, report];
 }

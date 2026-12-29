@@ -39,7 +39,7 @@ class GardenController extends ChangeNotifier {
   SavedGame? _game;
   Settings _settings = const Settings();
   bool _saveWasDamaged = false;
-  bool _isOffline = false;
+  WeatherProblem? _weatherProblem;
   bool _saveFailed = false;
   bool _isDisposed = false;
   Future<bool>? _refreshing;
@@ -64,8 +64,8 @@ class GardenController extends ChangeNotifier {
   /// Weather to show now, which may be old: see [WeatherReport.fetchedAt].
   HourlyWeather? get weatherNow => report?.at(_clock());
 
-  /// Whether the last attempt to get the weather failed.
-  bool get isOffline => _isOffline;
+  /// Why the last attempt to get the weather failed, or null if it did not.
+  WeatherProblem? get weatherProblem => _weatherProblem;
 
   /// Whether a saved game was found but could not be read.
   bool get saveWasDamaged => _saveWasDamaged;
@@ -90,13 +90,18 @@ class GardenController extends ChangeNotifier {
         );
   }
 
+  /// How long the plant at [plotIndex] needs, or null if it is not known or
+  /// the cold does not let it grow.
+  Duration? timeLeft(int plotIndex) =>
+      timeToMature(state, plotIndex, report?.hours ?? const [], now: _clock());
+
   Future<void> start() async {
     _status = GardenStatus.loading;
     _notify();
     _settings = await _settingsStore.load();
     try {
       final loaded = await _store.load();
-      _game = loaded.game;
+      _game = loaded.game?.withNewerWeather(await _store.loadWeather());
       _saveWasDamaged = loaded.wasDamaged;
       _status = _game == null ? GardenStatus.needsCity : GardenStatus.playing;
     } on Exception {
@@ -117,7 +122,7 @@ class GardenController extends ChangeNotifier {
   Future<bool> _refresh() async {
     final now = _clock();
     if (report?.isFresh(now) ?? false) {
-      _isOffline = false;
+      _weatherProblem = null;
       _notify();
       return true;
     }
@@ -127,13 +132,13 @@ class GardenController extends ChangeNotifier {
         since: _game!.nextHour,
         now: now,
       );
-      _isOffline = false;
+      _weatherProblem = null;
       // The state is read here, not before, because the player may have done
       // something while waiting.
       await _update(_game!.caughtUp(report));
       return true;
-    } on WeatherException {
-      _isOffline = true;
+    } on WeatherException catch (error) {
+      _weatherProblem = error.problem;
       _notify();
       return false;
     }
@@ -175,6 +180,8 @@ class GardenController extends ChangeNotifier {
 
   ActionError? sell(Crop crop, {int quantity = 1}) =>
       _act((state) => shop.sell(state, crop, quantity: quantity), Sound.coin);
+
+  ActionError? sellAll() => _act(shop.sellAll, Sound.coin);
 
   ActionError? buySeed(Crop crop) =>
       _act((state) => shop.buySeeds(state, crop), Sound.coin);

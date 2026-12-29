@@ -32,7 +32,7 @@ test/
 - No hay un reloj corriendo. Al abrir la app o en segundo plano se piden las horas pasadas desde la última simulación y se aplican en orden.
 - Solo se simulan horas completas: `completedHours(hours, now)` descarta la hora en curso y el pronóstico antes de llamar a `advance`. Se guarda la última hora simulada, en UTC, para no contar ninguna dos veces.
 - El resultado es el mismo avanzando 24 horas de golpe o de una en una. Debe haber un test de esto.
-- Si faltan datos, no se avanza ni se inventa clima: se reintenta después. Con un hueco en medio, se avanza hasta el hueco.
+- Si faltan datos, se espera y se reintenta después. Con un hueco en medio, se avanza hasta el hueco. Si a las 6 horas la hora perdida sigue sin llegar, se da por igual a la siguiente conocida pero sin lluvia: si no, una sola hora congelaría el huerto hasta 14 días.
 - Sin conexión se puede jugar con el huerto atrasado. Cada planta guarda la hora en que se plantó (`sownAt`) y no crece con horas anteriores.
 - Tras una ausencia larga se simulan como mucho los últimos 14 días.
 - Si la hora del móvil va hacia atrás, no se hace nada.
@@ -43,14 +43,14 @@ test/
 - La v1 pide escribir la ciudad. Así no hace falta permiso de ubicación.
 - La lluvia que da Open-Meteo es la de la hora anterior: la de las 10 a las 11 llega en el dato de las 11. El cliente la pasa a su hora.
 - Se pide siempre al menos un día pasado, para saber la máxima y la mínima del día entero, que se ven en la app junto a las 24 horas siguientes.
-- Caché hasta el cambio de hora en el reloj, así que nunca dura más de una hora. Sin conexión se enseña el último dato con su hora.
+- Caché hasta el cambio de hora en el reloj, así que nunca dura más de una hora. Sin conexión se enseña el último dato con su hora. Si hay conexión pero el servicio falla o rechaza la petición, se dice eso, para no culpar a la conexión del jugador.
 - Solo se simulan las horas que ya estaban completas al descargar el dato. Un pronóstico viejo nunca cuenta como clima real.
 - Al cambiar de ciudad, primero se simula hasta ahora con la antigua. Si no se puede, no se cambia.
 
 **Licencia, por confirmar antes de publicar:** el acceso gratuito de Open-Meteo está pensado para uso no comercial, con límite de llamadas y citando la fuente. Si la app lleva anuncios o es de pago, hay que revisar sus condiciones y seguramente contratar un plan. El cliente va detrás de una interfaz `WeatherSource` para poder cambiar de proveedor.
 
 ## Guardado
-Un archivo `save.json` con número de versión: partida, ciudad y último clima. Se escribe en un temporal y se renombra, para que un cierre a medias no rompa nada. Si no se entiende, se aparta como `save.damaged-N.json` y nunca se borra. Los ajustes van en `settings.json`; si se dañan, vuelven a los iniciales.
+Un archivo `save.json` con número de versión: partida, ciudad y último clima. Se escribe en un temporal y se renombra, para que un cierre a medias no rompa nada. Si no se entiende, se aparta como `save.damaged-N.json` y nunca se borra. El último clima que consigue la tarea en segundo plano va aparte, en `weather.json`; la app lo usa al abrir si es más nuevo que el suyo. Los ajustes van en `settings.json`; si se dañan, vuelven a los iniciales.
 
 ## Widget de Android
 Flutter no dibuja el widget en directo. La app deja un resumen y dos imágenes, y Kotlin los junta para el tamaño que tenga el widget.
@@ -72,7 +72,7 @@ Los píxeles del dibujo se amplían siempre por números enteros. Los textos van
 
 - Tocar en cualquier sitio abre la app.
 - La tarea en segundo plano **nunca guarda la partida**: calcula cómo está el huerto y solo actualiza el widget y, si está activado, manda el aviso de helada. Así no puede pisar lo que haga el jugador. Al abrir la app se simulan las mismas horas, con el mismo resultado.
-- Sin conexión, el widget se queda con el último dato y su hora.
+- Sin conexión, el widget sigue con la previsión guardada, hora a hora, y enseña cuándo se obtuvo. Las plantas no crecen con ella. Cuando la previsión se acaba, se queda como estaba.
 - Refresco: al salir de la app y cada hora aproximadamente. Android puede retrasarlo para ahorrar batería, así que no se promete puntualidad.
 - Estado inicial, antes de elegir ciudad: «Toca para plantar tu huerto».
 

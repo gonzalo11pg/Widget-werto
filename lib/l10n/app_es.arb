@@ -66,6 +66,15 @@
   },
   "noWeather": "Esperando el tiempo",
   "offlineNoWeather": "Sin conexión",
+  "serviceSince": "El servicio del tiempo no responde · dato de las {time}",
+  "@serviceSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFailed": "El servicio del tiempo no responde. Inténtalo dentro de un rato.",
   "coins": "{count, plural, =1{1 moneda} other{{count} monedas}}",
   "@coins": {
     "placeholders": {
@@ -105,7 +114,55 @@
   "actionPlant": "plantar",
   "actionWater": "regar",
   "actionHarvest": "cosechar",
+  "actionCover": "cubrir con plástico",
   "watered": "¡Regada!",
+  "wateredFrom": "¡Regada! Humedad: del {before} al 100 %.",
+  "@wateredFrom": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      }
+    }
+  },
+  "readyInHours": "{count, plural, =1{Estará lista en 1 hora.} other{Estará lista en unas {count} horas.}}",
+  "@readyInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readyInDays": "Estará lista en unos {count} días.",
+  "@readyInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitsForWarmth": "Duerme por el frío: crecerá cuando suba la temperatura.",
+  "hintPlant": "Toca una parcela para plantar.",
+  "hintSell": "Vende tu cosecha para comprar más semillas.",
+  "coverHint": "Toca la parcela que quieres cubrir.",
+  "coverDone": "Parcela cubierta.",
+  "coverAlready": "Esa parcela ya tiene plástico.",
+  "cancel": "Cancelar",
+  "basketCount": "{count, plural, =1{Cesta: 1 pieza} other{Cesta: {count} piezas}}",
+  "@basketCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellAllFor": "Vender todo por {price}",
+  "@sellAllFor": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
   "harvested": "A la cesta: {crop}",
   "@harvested": {
     "placeholders": {
@@ -167,7 +224,6 @@
   "shopUpgrades": "Mejoras",
   "plastic": "Plástico",
   "plasticInfo": "+5 °C para una parcela, para siempre. Sirve con frío y no molesta con calor.",
-  "plasticChoose": "¿Qué parcela cubrimos?",
   "plasticAll": "Todas las parcelas ya tienen plástico.",
   "newPlot": "Parcela nueva",
   "newPlotInfo": "Tienes {count} de {max}.",

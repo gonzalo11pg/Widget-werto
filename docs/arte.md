@@ -35,6 +35,7 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 - Efectos: gotas, copos y planta dormida
 - Objetos: plástico, invernadero, regadera y moneda
 - Iconos: sed, listo para cosechar y helada
+- Cesta de la cosecha
 
 Los dibuja `tool/generate_sprites.dart` desde matrices de píxeles, y los paisajes `tool/landscape.dart` con formas simples. Los fondos miden 216×160 y se recortan por los lados. Para cambiar uno por otro dibujado a mano basta con mantener el nombre de archivo, por ejemplo `tomato_2.png`, y quitarlo del generador.
 

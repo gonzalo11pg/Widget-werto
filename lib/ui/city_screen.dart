@@ -43,8 +43,11 @@ class _CityScreenState extends State<CityScreen> {
     try {
       cities = await widget.controller.searchCities(name);
       if (cities.isEmpty) error = l10n.cityNotFound;
-    } on WeatherException {
-      error = l10n.citySearchFailed;
+    } on WeatherException catch (exception) {
+      error = switch (exception.problem) {
+        WeatherProblem.offline => l10n.citySearchFailed,
+        WeatherProblem.service => l10n.serviceFailed,
+      };
     }
     if (!mounted) return;
     setState(() {
@@ -56,7 +59,7 @@ class _CityScreenState extends State<CityScreen> {
 
   Future<void> _choose(City city) async {
     if (_isBusy) return;
-    final error = AppLocalizations.of(context).cityChangeFailed;
+    final l10n = AppLocalizations.of(context);
     final isMoving = widget.controller.status == GardenStatus.playing;
     setState(() {
       _isBusy = true;
@@ -71,7 +74,11 @@ class _CityScreenState extends State<CityScreen> {
     }
     setState(() {
       _isBusy = false;
-      _error = isDone ? null : error;
+      _error = isDone
+          ? null
+          : widget.controller.weatherProblem == WeatherProblem.service
+          ? l10n.serviceFailed
+          : l10n.cityChangeFailed;
     });
   }
 

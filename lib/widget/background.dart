@@ -7,6 +7,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../notice/frost_notice.dart';
 import '../storage/save_store.dart';
+import '../storage/saved_game.dart';
 import '../storage/settings.dart';
 import '../weather/open_meteo.dart';
 import '../weather/weather_source.dart';
@@ -15,7 +16,8 @@ import 'widget_publisher.dart';
 const _taskName = 'refresh-widget';
 
 /// Asks Android to run the background task about once per hour, even if the app
-/// is closed. The system may delay it to save battery.
+/// is closed. The system may delay it to save battery. It runs with no
+/// connection too, to move on to the next hour of the forecast.
 Future<void> scheduleWidgetRefresh() async {
   if (!Platform.isAndroid) return;
   await Workmanager().initialize(widgetTaskDispatcher);
@@ -23,7 +25,6 @@ Future<void> scheduleWidgetRefresh() async {
     _taskName,
     _taskName,
     frequency: const Duration(hours: 1),
-    constraints: Constraints(networkType: NetworkType.connected),
     existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
   );
 }
@@ -70,8 +71,9 @@ Future<bool> refreshInBackground({
   final hasWidget = await publisher.isInUse;
   final warnsOfFrost = (await settingsStore.load()).warnsOfFrost;
   if (!hasWidget && !warnsOfFrost) return true;
-  var game = await store.peek();
-  if (game == null) return true;
+  final saved = await store.peek();
+  if (saved == null) return true;
+  var game = saved.withNewerWeather(await store.loadWeather());
   if (!(game.report?.isFresh(now) ?? false)) {
     try {
       final report = await weather.fetch(
@@ -79,10 +81,12 @@ Future<bool> refreshInBackground({
         since: game.nextHour,
         now: now,
       );
+      await _keep(store, CachedWeather(city: game.city, report: report));
       game = game.caughtUp(report);
     } on WeatherException {
-      // What the widget already shows, with its time, is still the best.
-      return false;
+      // The forecast will do. Without one for this hour, what the widget
+      // already shows, with its time, is still the best.
+      if (!(game.report?.covers(now) ?? false)) return false;
     }
   }
   if (hasWidget) await publisher.publish(game, now: now);
@@ -90,4 +94,13 @@ Future<bool> refreshInBackground({
     await sendFrostNotice(game, notifier: notifier, log: noticeLog, now: now);
   }
   return true;
+}
+
+/// Not being able to keep the weather must not stop the widget.
+Future<void> _keep(SaveStore store, CachedWeather weather) async {
+  try {
+    await store.saveWeather(weather);
+  } on Exception catch (error) {
+    debugPrint('Weather not kept: $error');
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:intl/intl.dart';
 
 import '../game/actions.dart';
@@ -33,6 +35,15 @@ extension GameTexts on AppLocalizations {
 
   String errorText(ActionError error) =>
       error == ActionError.notEnoughCoins ? notEnoughCoins : actionFailed;
+
+  /// When a plant will be mature. Null if the cold does not let it.
+  String timeLeft(Duration? left) {
+    if (left == null) return waitsForWarmth;
+    final hours = max(1, (left.inMinutes / 60).ceil());
+    return hours <= 48
+        ? readyInHours(hours)
+        : readyInDays((hours / 24).round());
+  }
 
   /// Everything the drawing of a plot tells, for screen readers.
   String describePlot(int index, Plot plot, {required bool isAsleep}) {

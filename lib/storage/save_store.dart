@@ -15,6 +15,11 @@ abstract interface class SaveStore {
   /// The saved game, or null if there is none or it cannot be read. Unlike
   /// [load] it changes nothing, so it is safe while the app is closed.
   Future<SavedGame?> peek();
+
+  /// Weather left by the background task, or null if there is none.
+  Future<CachedWeather?> loadWeather();
+
+  Future<void> saveWeather(CachedWeather weather);
 }
 
 /// Keeps the game in a JSON file inside [directory].
@@ -66,6 +71,28 @@ class FileSaveStore implements SaveStore {
     // A failed write must not stop the next ones.
     _lastWrite = write.then((_) {}, onError: (_) {});
     return write;
+  }
+
+  File get _weatherFile => File('${directory.path}/weather.json');
+
+  @override
+  Future<CachedWeather?> loadWeather() async {
+    try {
+      return CachedWeather.fromJson(
+        jsonDecode(await _weatherFile.readAsString()),
+      );
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveWeather(CachedWeather weather) async {
+    final temporary = File('${_weatherFile.path}.tmp');
+    await temporary.writeAsString(jsonEncode(weather.toJson()), flush: true);
+    await temporary.rename(_weatherFile.path);
   }
 
   Future<String> _freeBackupPath() async {

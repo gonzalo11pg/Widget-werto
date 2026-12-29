@@ -21,6 +21,7 @@ class PlotView extends StatefulWidget {
     required this.isAsleep,
     required this.pixel,
     required this.onTap,
+    this.isChoosingCover = false,
   });
 
   /// Space it takes, in pixels of art: the soil, a margin and room above for
@@ -35,6 +36,10 @@ class PlotView extends StatefulWidget {
   /// See [pixelSize].
   final double pixel;
   final VoidCallback onTap;
+
+  /// Whether a tap will cover it with plastic. Plots that already have it look
+  /// faded.
+  final bool isChoosingCover;
 
   @override
   State<PlotView> createState() => _PlotViewState();
@@ -164,7 +169,9 @@ class _PlotViewState extends State<PlotView>
     return Semantics(
       button: true,
       label: l10n.describePlot(widget.index, plot, isAsleep: widget.isAsleep),
-      onTapHint: crop == null
+      onTapHint: widget.isChoosingCover
+          ? l10n.actionCover
+          : crop == null
           ? l10n.actionPlant
           : plot.isMature
           ? l10n.actionHarvest
@@ -172,25 +179,28 @@ class _PlotViewState extends State<PlotView>
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
-        child: SizedBox(
-          width: PlotView.artWidth * pixel,
-          height: PlotView.artHeight * pixel,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _at(2, 10, Sprite(Sprites.soil(plot), pixel: pixel)),
-              if (crop != null)
-                _at(
-                  2,
-                  24.0 - Sprites.cropHeight(crop, stage!),
-                  _plant(crop, stage),
-                ),
-              if (plot.hasPlastic)
-                _at(2, 9, Sprite(Sprites.plastic, pixel: pixel)),
-              if (icon != null)
-                _at(10, 0, Sprite(icon, pixel: pixel * _iconScale(context))),
-              Positioned.fill(child: IgnorePointer(child: _effectView())),
-            ],
+        child: Opacity(
+          opacity: widget.isChoosingCover && plot.hasPlastic ? 0.4 : 1,
+          child: SizedBox(
+            width: PlotView.artWidth * pixel,
+            height: PlotView.artHeight * pixel,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _at(2, 10, Sprite(Sprites.soil(plot), pixel: pixel)),
+                if (crop != null)
+                  _at(
+                    2,
+                    24.0 - Sprites.cropHeight(crop, stage!),
+                    _plant(crop, stage),
+                  ),
+                if (plot.hasPlastic)
+                  _at(2, 9, Sprite(Sprites.plastic, pixel: pixel)),
+                if (icon != null)
+                  _at(10, 0, Sprite(icon, pixel: pixel * _iconScale(context))),
+                Positioned.fill(child: IgnorePointer(child: _effectView())),
+              ],
+            ),
           ),
         ),
       ),

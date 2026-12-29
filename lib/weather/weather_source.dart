@@ -51,6 +51,10 @@ class WeatherReport extends Equatable {
   /// would bring nothing new.
   bool isFresh(DateTime now) => startOfHour(fetchedAt) == startOfHour(now);
 
+  /// Whether it knows the hour of [now], even if it was still a forecast.
+  bool covers(DateTime now) =>
+      hours.any((hour) => hour.time == startOfHour(now));
+
   /// What is expected after the hour of [now], for one day at most.
   List<HourlyWeather> nextHours(DateTime now) {
     final until = now.add(const Duration(days: 1));
@@ -96,11 +100,16 @@ class WeatherReport extends Equatable {
   List<Object?> get props => [fetchedAt, hours];
 }
 
+enum WeatherProblem { offline, service }
+
 /// The weather could not be obtained, for whatever reason.
 class WeatherException implements Exception {
-  const WeatherException(this.message);
+  const WeatherException(this.message, {this.problem = WeatherProblem.offline});
 
   final String message;
+
+  /// Whether the service could not be reached, or answered something useless.
+  final WeatherProblem problem;
 
   @override
   String toString() => 'WeatherException: $message';

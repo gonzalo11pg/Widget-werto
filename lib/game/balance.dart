@@ -87,6 +87,12 @@ abstract final class Balance {
 
   // Time.
   static const maxCatchUp = Duration(days: 14);
+
+  /// How long to wait for an hour that the weather service has not given.
+  static const maxGapWait = Duration(hours: 6);
+
+  /// Beyond this, the time left for a plant is not worth telling.
+  static const maxEstimate = Duration(days: 30);
   static const frostLookahead = Duration(hours: 24);
   static const frostAtOrBelow = 0.0;
 

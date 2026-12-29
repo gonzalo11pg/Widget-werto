@@ -85,6 +85,31 @@ void main() {
     },
   );
 
+  test('with no connection, goes on with the forecast', () async {
+    Future<bool> refreshAt(DateTime time) => refreshInBackground(
+      store: store,
+      settingsStore: settings,
+      weather: weather,
+      publisher: publisher,
+      notifier: notifier,
+      noticeLog: FrostNoticeLog(directory),
+      now: time,
+    );
+    await refresh();
+    expect(store.weather!.report.fetchedAt, now);
+    weather.isOnline = false;
+    final later = now.add(const Duration(hours: 5));
+    expect(await refreshAt(later), isTrue);
+    final shown = publisher.published.last;
+    expect(shown.report!.at(later)!.time, startOfHour(later));
+    expect(shown.report!.fetchedAt, now);
+    // The forecast never makes the plants grow.
+    expect(shown.state, publisher.published.first.state);
+
+    expect(await refreshAt(now.add(const Duration(hours: 40))), isFalse);
+    expect(publisher.published, hasLength(2));
+  });
+
   test('does nothing with no widget or no game', () async {
     publisher.inUse = false;
     expect(await refresh(), isTrue);

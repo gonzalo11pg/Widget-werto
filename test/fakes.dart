@@ -34,6 +34,7 @@ class FakeClock {
 /// Steady weather for each city, that can be switched off.
 class FakeWeather implements WeatherSource {
   bool isOnline = true;
+  WeatherProblem problem = WeatherProblem.offline;
   double temperature = 15;
   double precipitation = 0;
   int weatherCode = 0;
@@ -46,7 +47,7 @@ class FakeWeather implements WeatherSource {
 
   @override
   Future<List<City>> searchCities(String name) async {
-    if (!isOnline) throw const WeatherException('offline');
+    if (!isOnline) throw WeatherException('no weather', problem: problem);
     return [
       for (final city in [madrid, oslo])
         if (city.name.toLowerCase().startsWith(name.toLowerCase())) city,
@@ -61,7 +62,7 @@ class FakeWeather implements WeatherSource {
   }) async {
     fetched.add(city);
     await gate;
-    if (!isOnline) throw const WeatherException('offline');
+    if (!isOnline) throw WeatherException('no weather', problem: problem);
     final until = startOfHour(now).add(const Duration(hours: 30));
     return WeatherReport(
       fetchedAt: now,
@@ -97,8 +98,17 @@ class MemoryStore implements SaveStore {
     return (game: saved, wasDamaged: wasDamaged);
   }
 
+  CachedWeather? weather;
+
   @override
   Future<SavedGame?> peek() async => saved;
+
+  @override
+  Future<CachedWeather?> loadWeather() async => weather;
+
+  @override
+  Future<void> saveWeather(CachedWeather weather) async =>
+      this.weather = weather;
 
   @override
   Future<void> save(SavedGame game) async {

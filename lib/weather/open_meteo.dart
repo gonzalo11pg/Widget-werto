@@ -99,18 +99,23 @@ class OpenMeteo implements WeatherSource {
     try {
       final response = await _client.get(uri).timeout(timeout);
       if (response.statusCode != 200) {
-        throw WeatherException('HTTP ${response.statusCode}');
+        throw WeatherException(
+          'HTTP ${response.statusCode}',
+          problem: WeatherProblem.service,
+        );
       }
       return parse(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
       );
     } on WeatherException {
       rethrow;
+    } on FormatException catch (error) {
+      throw WeatherException('$error', problem: WeatherProblem.service);
     } on Exception catch (error) {
       throw WeatherException('$error');
     } on TypeError catch (error) {
       // Valid JSON, but not with the expected shape.
-      throw WeatherException('$error');
+      throw WeatherException('$error', problem: WeatherProblem.service);
     }
   }
 

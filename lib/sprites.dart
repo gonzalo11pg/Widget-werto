@@ -17,6 +17,7 @@ abstract final class Sprites {
   static const thirsty = 'thirsty';
   static const ready = 'ready';
   static const frost = 'frost';
+  static const basket = 'basket';
 
   static String crop(Crop crop, GrowthStage stage) =>
       '${crop.name}_${stage.index}';

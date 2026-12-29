@@ -49,6 +49,13 @@ Los dos factores se multiplican. Regar pone la humedad a 100 y es gratis.
 ## Escenas
 `soleado`, `nublado`, `lluvia` y `nieve`, cada una de día y de noche. Niebla cuenta como nublado y tormenta como lluvia. «Mayormente despejado» es soleado y «parcialmente nublado» es nublado. El widget y el panel del tiempo sí distinguen nubes y claros, niebla y tormenta, pero al juego no le afecta.
 
+## En el huerto
+Tocar una parcela hace lo que toca: plantar si está vacía, cosechar si está madura y regar si está creciendo. Al regar se dice la humedad que tenía y cuánto falta para que esté lista. El cálculo usa la previsión, supone que los días siguientes serán como el último conocido y que no le faltará agua. Si el frío no la deja crecer, se dice que duerme.
+
+La cesta se ve en el huerto cuando hay algo que vender, y se puede vender desde ahí, todo de una vez o de uno en uno.
+
+Si no hay nada plantado, una pista dice qué hacer: tocar una parcela o, si no llega para semillas, vender la cosecha.
+
 ## Tienda de la v1
 | Mejora | Precio | Efecto |
 |---|---|---|
@@ -56,15 +63,17 @@ Los dos factores se multiplican. Regar pone la humedad a 100 y es gratis.
 | Parcela nueva | 100, y se duplica cada vez | Hasta 9 parcelas |
 | Invernadero | 600 | +8 °C en todo el huerto |
 
+El plástico se compra en la tienda y la parcela se elige tocándola en el huerto. Se puede cancelar sin pagar.
+
 Con invernadero el plástico no serviría de nada, así que deja de venderse.
 
 ## Sin conexión
 Se puede jugar con normalidad. El huerto se pone al día cuando vuelve la conexión, y cada planta crece solo con las horas posteriores a plantarla.
 
 ## Aviso de helada
-Si se esperan 0 °C o menos en las próximas 24 horas y hay plantas creciendo sin proteger, el widget enseña un copo. Las maduras no cuentan, porque el frío ya no les quita nada.
+Si en las próximas 24 horas se espera una helada en la que el plástico sirva, y hay plantas creciendo sin proteger, el widget enseña un copo. El plástico sirve entre 0 y −5 °C, sin llegar a −5: con más frío la planta duerme igual, así que no se recomienda gastar en él. Las maduras no cuentan, porque el frío ya no les quita nada.
 
-La notificación es opcional y viene desactivada. Llega una vez por tarde, desde las 18:00 del móvil, si se esperan 0 °C o menos en las 15 horas siguientes. Tono amable: «Esta noche hiela. Tus tomates agradecerían un plástico».
+La notificación es opcional y viene desactivada. Llega una vez por tarde, desde las 18:00 del móvil, si se espera una helada así en las 15 horas siguientes. Tono amable: «Esta noche hiela. Tus tomates agradecerían un plástico».
 
 ## Fuera de la v1
 Más cultivos, riego automático, decoración, animales, temporadas, logros, cuentas, multijugador, anuncios y compras.

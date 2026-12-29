@@ -70,6 +70,13 @@ void main() {
     }
   });
 
+  test('the whole basket can be sold at once', () {
+    final state = garden(coins: 3, harvest: {Crop.lettuce: 2, Crop.pumpkin: 1});
+    expect(basketValue(state), 2 * 20 + 90);
+    expect(sellAll(state).state, garden(coins: 133));
+    expect(sellAll(garden()).error, ActionError.notEnoughProduce);
+  });
+
   test('you cannot sell more than you have', () {
     final state = garden(harvest: {Crop.tomato: 1});
     expect(
