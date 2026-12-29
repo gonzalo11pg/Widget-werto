@@ -6,7 +6,9 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 ## Reglas
 - Cuadrícula de 16×16 por parcela; plantas altas, 16×24.
 - Escalar solo por números enteros y con `FilterQuality.none`.
+- Los tomates de las fases 2 y 3 son los únicos altos. Los cultivos se nombran por fase, de `_0` (semilla) a `_3` (madura).
 - PNG con transparencia y luz desde arriba a la izquierda.
+- Títulos, botones y números en la fuente Jersey 15 (licencia libre OFL), porque sus cifras se distinguen bien de las letras. El resto, en la del sistema.
 - La noche es un tinte azulado sobre la misma escena.
 
 ## Paleta inicial
@@ -21,6 +23,7 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 | Calabaza | `#E8923A` |
 | Cielo soleado | `#A9DCE8` |
 | Cielo nublado | `#B8C4C9` |
+| Nieve en el suelo | `#DFE9EE` |
 | Crema para textos y paneles | `#FFF3D9` |
 
 ## Sprites de la v1
@@ -31,7 +34,7 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 - Objetos: plástico, invernadero, regadera y moneda
 - Iconos: sed, listo para cosechar y helada
 
-Los primeros sprites pueden ser provisionales, dibujados por código desde matrices de píxeles. Los nombres de archivo se mantienen para sustituirlos después, por ejemplo `tomato_2.png`.
+Los primeros sprites son provisionales: los dibuja `tool/generate_sprites.dart` desde matrices de píxeles. Los fondos miden 216×120 y se recortan por los lados. Los nombres de archivo se mantienen para sustituirlos después, por ejemplo `tomato_2.png`.
 
 ## Animación
 Solo dentro de la app: vaivén de las plantas, lluvia y monedas. El widget es una imagen fija.
