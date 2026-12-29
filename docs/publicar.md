@@ -37,7 +37,7 @@ El identificador `com.gonzalo11pg.huerto` se ve en la dirección de la ficha y n
 
 > Un widget del tiempo con un huerto dentro.
 >
-> Elige tu ciudad y planta. Si llueve de verdad, tu huerto se riega solo. Si hace sol, crece más deprisa. Si hiela, las plantas duermen hasta que pase.
+> Elige tu ciudad y planta. Si llueve de verdad, tu huerto se riega solo. Con la temperatura que le gusta a cada cultivo, crece más deprisa. Si hiela, las plantas duermen hasta que pase.
 >
 > • Mira el tiempo y tu huerto de un vistazo, en la pantalla de inicio
 > • El widget se adapta al tamaño que quieras

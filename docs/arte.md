@@ -42,6 +42,8 @@ Los dibuja `tool/generate_sprites.dart` desde matrices de píxeles, y los paisaj
 ## Icono de la app
 Un brote que sale de la tierra con el sol detrás: el huerto y el tiempo. Lo dibuja `tool/app_icon.dart` para Android, iOS y las tiendas (`store/`), junto con la imagen de cabecera de Google Play. Android puede recortar los bordes, así que lo importante está en el centro.
 
+Los dibujos de la portada de GitHub (`docs/img/`) los hace `tool/readme_images.py` con los mismos sprites.
+
 ## Animación
 Solo dentro de la app, a 15 pasos por segundo: vaivén de las plantas, nubes, lluvia y nieve. Al plantar, regar y cosechar hay un efecto breve, y las monedas se cuentan una a una. Todo se para si el móvil pide menos movimiento o la pantalla no se ve. El widget es una imagen fija.
 
