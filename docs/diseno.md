@@ -3,7 +3,7 @@
 Los números son un punto de partida, sin probar. Se ajustan jugando.
 
 ## La idea
-Miras el tiempo en el widget, como harías igualmente, y de paso ves cómo va tu huerto. Entras un minuto, riegas, recoges, vendes, plantas y sales.
+El widget es, ante todo, un widget del tiempo con un huerto dentro. Miras el tiempo, como harías igualmente, y de paso ves cómo va tu huerto. Entras un minuto, riegas, recoges, vendes, plantas y sales.
 
 **Bucle:** plantar → crece con el clima real → cosechar → vender → comprar semillas y mejoras.
 
@@ -47,7 +47,7 @@ Se simula hora a hora, en este orden:
 Los dos factores se multiplican. Regar pone la humedad a 100 y es gratis.
 
 ## Escenas
-`soleado`, `nublado`, `lluvia` y `nieve`, cada una de día y de noche. Niebla cuenta como nublado y tormenta como lluvia. «Mayormente despejado» es soleado y «parcialmente nublado» es nublado.
+`soleado`, `nublado`, `lluvia` y `nieve`, cada una de día y de noche. Niebla cuenta como nublado y tormenta como lluvia. «Mayormente despejado» es soleado y «parcialmente nublado» es nublado. El widget y el panel del tiempo sí distinguen nubes y claros, niebla y tormenta, pero al juego no le afecta.
 
 ## Tienda de la v1
 | Mejora | Precio | Efecto |
@@ -62,7 +62,9 @@ Con invernadero el plástico no serviría de nada, así que deja de venderse.
 Se puede jugar con normalidad. El huerto se pone al día cuando vuelve la conexión, y cada planta crece solo con las horas posteriores a plantarla.
 
 ## Aviso de helada
-Si se esperan 0 °C o menos en las próximas 24 horas y hay plantas sin proteger, el widget enseña un copo. La notificación la noche antes es opcional y viene desactivada. Tono amable: «Esta noche hiela. Tus tomates agradecerían un plástico».
+Si se esperan 0 °C o menos en las próximas 24 horas y hay plantas creciendo sin proteger, el widget enseña un copo. Las maduras no cuentan, porque el frío ya no les quita nada.
+
+La notificación es opcional y viene desactivada. Llega una vez por tarde, desde las 18:00 del móvil, si se esperan 0 °C o menos en las 15 horas siguientes. Tono amable: «Esta noche hiela. Tus tomates agradecerían un plástico».
 
 ## Fuera de la v1
 Más cultivos, riego automático, decoración, animales, temporadas, logros, cuentas, multijugador, anuncios y compras.

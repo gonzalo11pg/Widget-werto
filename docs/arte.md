@@ -9,7 +9,7 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 - Los tomates de las fases 2 y 3 son los únicos altos. Los cultivos se nombran por fase, de `_0` (semilla) a `_3` (madura).
 - PNG con transparencia y luz desde arriba a la izquierda.
 - Títulos, botones y números en la fuente Jersey 15 (licencia libre OFL), porque sus cifras se distinguen bien de las letras. El resto, en la del sistema.
-- La noche es un tinte azulado sobre la misma escena.
+- La noche es la misma escena teñida de azul, en archivos aparte (`_night`), con luna y estrellas si está despejado.
 
 ## Paleta inicial
 | Uso | Color |
@@ -29,12 +29,17 @@ Pixel art cozy: formas redondeadas, colores cálidos y contornos marrón oscuro 
 ## Sprites de la v1
 - Tierra: seca y mojada
 - Tres cultivos con cuatro fases cada uno: 12
-- Fondos: soleado, nublado, lluvia y nieve
+- Fondos: soleado, nublado, lluvia y nieve, de día y de noche, sin sol ni nubes
+- Sol, luna y dos formas de nube, en los colores de cada fondo
+- Iconos del tiempo: despejado, nubes y claros, nublado, niebla, lluvia, nieve y tormenta
 - Efectos: gotas, copos y planta dormida
 - Objetos: plástico, invernadero, regadera y moneda
 - Iconos: sed, listo para cosechar y helada
 
-Los primeros sprites son provisionales: los dibuja `tool/generate_sprites.dart` desde matrices de píxeles. Los fondos miden 216×120 y se recortan por los lados. Los nombres de archivo se mantienen para sustituirlos después, por ejemplo `tomato_2.png`.
+Los dibuja `tool/generate_sprites.dart` desde matrices de píxeles, y los paisajes `tool/landscape.dart` con formas simples. Los fondos miden 216×160 y se recortan por los lados. Para cambiar uno por otro dibujado a mano basta con mantener el nombre de archivo, por ejemplo `tomato_2.png`, y quitarlo del generador.
 
 ## Animación
-Solo dentro de la app: vaivén de las plantas, lluvia y monedas. El widget es una imagen fija.
+Solo dentro de la app, a 15 pasos por segundo: vaivén de las plantas, nubes, lluvia y nieve. Al plantar, regar y cosechar hay un efecto breve, y las monedas se cuentan una a una. Todo se para si el móvil pide menos movimiento o la pantalla no se ve. El widget es una imagen fija.
+
+## Sonido
+Cuatro sonidos cortos y suaves, hechos con `tool/generate_sounds.dart`: plantar, regar, cosechar y monedas. Se mezclan con la música del jugador, respetan el modo silencio y se apagan en Ajustes. Sin música de fondo.

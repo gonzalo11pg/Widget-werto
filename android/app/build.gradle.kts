@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.gonzalo11pg.huerto"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs a newer one than Flutter does.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

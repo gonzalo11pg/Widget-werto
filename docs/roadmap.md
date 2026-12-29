@@ -15,19 +15,21 @@
 
 **Hecho cuando:** se puede plantar en Madrid, cerrar la app, volver al día siguiente y ver que ha crecido.
 
-## Fase 3: widget de Android (programada, falta el día entero en un móvil real)
+## Fase 3: widget de Android (terminada)
 - [x] Imagen del huerto y resumen
 - [x] Widget nativo que abre la app
 - [x] Refresco en segundo plano y aviso de helada
+- [x] El tiempo como protagonista, con un diseño para cada tamaño
 
 **Hecho cuando:** pasa un día entero en un móvil real y el widget se actualiza sin abrir la app.
 
 **Pausa para decidir:** usarlo una semana. Si apetece mirarlo cada mañana, seguir. Si no, cambiar el juego antes de añadir nada.
 
 ## Fase 4: que sea bonito
-- [ ] Sprites definitivos, animaciones y sonido suave
+- [x] Paisajes de día y de noche, e iconos del tiempo
+- [x] Animaciones y sonido suave
 - [ ] Ajustar la economía con lo aprendido
-- [ ] Notificación opcional de helada
+- [x] Notificación opcional de helada
 
 ## Fase 5: publicar
 - [ ] Nombre e icono
