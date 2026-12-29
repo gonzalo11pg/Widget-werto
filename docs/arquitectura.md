@@ -5,6 +5,8 @@
 - `home_widget` para pasar datos y refrescar el widget
 - `workmanager` para actualizar en segundo plano en Android
 - Open-Meteo para el clima y para buscar ciudades
+- `http` para las peticiones y `path_provider` para la carpeta de guardado
+- Textos en `lib/l10n/app_es.arb`; para traducir se añade otro archivo ARB
 - Guardado local en JSON. Sin servidor ni cuentas
 
 ## Carpetas

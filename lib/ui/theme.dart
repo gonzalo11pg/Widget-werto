@@ -55,6 +55,10 @@ ThemeData gardenTheme() {
         minimumSize: const Size(48, 48),
       ),
     ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: GardenColors.cream,
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: GardenColors.cream),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: GardenColors.outline,

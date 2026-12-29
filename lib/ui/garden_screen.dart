@@ -182,7 +182,15 @@ class CoinCount extends StatelessWidget {
       children: [
         const SpriteIcon(Sprites.coin, size: 24),
         const SizedBox(width: 4),
-        Text('$coins', style: Theme.of(context).textTheme.titleLarge),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$coins',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ),
       ],
     ),
   );

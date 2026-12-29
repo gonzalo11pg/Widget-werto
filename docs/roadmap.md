@@ -8,10 +8,10 @@
 
 **Hecho cuando:** los tests simulan una semana de lluvia, una de calor y una de heladas, y ninguna planta muere.
 
-## Fase 2: jugable
-- [ ] Buscar ciudad y traer el clima
-- [ ] Guardar y cargar la partida
-- [ ] Pantalla del huerto con sprites provisionales, y tienda
+## Fase 2: jugable (terminada, falta probarla en un móvil real)
+- [x] Buscar ciudad y traer el clima
+- [x] Guardar y cargar la partida
+- [x] Pantalla del huerto con sprites provisionales, y tienda
 
 **Hecho cuando:** se puede plantar en Madrid, cerrar la app, volver al día siguiente y ver que ha crecido.
 

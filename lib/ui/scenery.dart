@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../weather/scene.dart';
@@ -32,7 +34,8 @@ class Scenery extends StatelessWidget {
           children: [
             Positioned(
               left: (size.width - _artWidth * pixel) / 2,
-              top: 0,
+              // On wide screens the sky is cropped, to keep the plots on land.
+              top: min(0, size.height * 0.4 - _artHeight * pixel),
               child: Sprite(
                 Sprites.background(scene),
                 pixel: pixel,
