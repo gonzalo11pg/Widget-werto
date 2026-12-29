@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../game/balance.dart';
 import '../game/models.dart';
 import '../l10n/app_localizations.dart';
 import 'sprite.dart';
@@ -35,9 +34,7 @@ class PlotView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final crop = plot.crop;
     final stage = plot.stage;
-    final isDry = plot.moisture < Balance.thirstyBelow;
-    // Only tomatoes grow taller than their plot.
-    final isTall = crop == Crop.tomato && stage!.index >= 2;
+    final plantHeight = crop == null ? 0 : Sprites.cropHeight(crop, stage!);
     final icon = plot.isMature
         ? Sprites.ready
         : isAsleep
@@ -65,19 +62,15 @@ class PlotView extends StatelessWidget {
           height: artHeight * pixel,
           child: Stack(
             children: [
-              at(
-                2,
-                10,
-                Sprite(isDry ? Sprites.soilDry : Sprites.soilWet, pixel: pixel),
-              ),
+              at(2, 10, Sprite(Sprites.soil(plot), pixel: pixel)),
               if (crop != null)
                 at(
                   2,
-                  isTall ? 0 : 8,
+                  24.0 - plantHeight,
                   Sprite(
                     Sprites.crop(crop, stage!),
                     pixel: pixel,
-                    height: isTall ? 24 : 16,
+                    height: plantHeight,
                   ),
                 ),
               if (plot.hasPlastic)

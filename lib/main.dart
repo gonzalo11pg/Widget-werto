@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +10,8 @@ import 'storage/save_store.dart';
 import 'ui/app.dart';
 import 'ui/garden_controller.dart';
 import 'weather/open_meteo.dart';
+import 'widget/background.dart';
+import 'widget/widget_publisher.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +27,10 @@ Future<void> main() async {
         weather: OpenMeteo(http.Client()),
         store: FileSaveStore(directory),
       ),
+      widgetPublisher: Platform.isAndroid
+          ? HomeWidgetPublisher(directory)
+          : null,
     ),
   );
+  await scheduleWidgetRefresh();
 }

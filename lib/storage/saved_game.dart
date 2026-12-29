@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../game/models.dart';
+import '../game/simulation.dart';
 import '../weather/weather_source.dart';
 
 /// Everything that is kept between sessions.
@@ -12,6 +13,18 @@ class SavedGame extends Equatable {
   final GameState state;
   final City city;
   final WeatherReport? report;
+
+  /// The game brought up to date with the hours that [report] knows for sure,
+  /// those already over when it was obtained.
+  SavedGame caughtUp(WeatherReport report) => SavedGame(
+    city: city,
+    state: advance(state, completedHours(report.hours, report.fetchedAt)),
+    report: report.withoutPast(),
+  );
+
+  /// The first hour not simulated yet.
+  DateTime get nextHour =>
+      state.lastSimulatedHour.add(const Duration(hours: 1));
 
   Map<String, dynamic> toJson() => {
     'version': version,

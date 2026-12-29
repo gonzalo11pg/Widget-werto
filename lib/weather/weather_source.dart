@@ -45,6 +45,10 @@ class WeatherReport extends Equatable {
   HourlyWeather? at(DateTime now) =>
       hours.where((hour) => !hour.time.isAfter(now)).lastOrNull;
 
+  /// Whether it is from the same clock hour as [now], so that asking again
+  /// would bring nothing new.
+  bool isFresh(DateTime now) => startOfHour(fetchedAt) == startOfHour(now);
+
   /// Without the hours from before it was fetched, already simulated.
   WeatherReport withoutPast() {
     final from = startOfHour(fetchedAt);

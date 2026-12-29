@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../weather/weather_source.dart';
+import '../widget/widget_publisher.dart';
 import 'city_screen.dart';
 import 'garden_controller.dart';
 import 'garden_screen.dart';
 import 'theme.dart';
 
 class HuertoApp extends StatefulWidget {
-  const HuertoApp({super.key, required this.controller});
+  const HuertoApp({super.key, required this.controller, this.widgetPublisher});
 
   final GardenController controller;
+
+  /// Null where there is no home screen widget.
+  final WidgetPublisher? widgetPublisher;
 
   @override
   State<HuertoApp> createState() => _HuertoAppState();
@@ -20,12 +25,18 @@ class HuertoApp extends StatefulWidget {
 class _HuertoAppState extends State<HuertoApp> {
   late final AppLifecycleListener _lifecycle;
   late final Timer _timer;
+  WeatherReport? _publishedReport;
 
   @override
   void initState() {
     super.initState();
-    widget.controller.start();
-    _lifecycle = AppLifecycleListener(onResume: widget.controller.refresh);
+    widget.controller
+      ..addListener(_publishNewWeather)
+      ..start();
+    _lifecycle = AppLifecycleListener(
+      onResume: widget.controller.refresh,
+      onHide: _publish,
+    );
     // For whoever leaves the app open. It only asks for data once per hour.
     _timer = Timer.periodic(
       const Duration(minutes: 5),
@@ -35,9 +46,29 @@ class _HuertoAppState extends State<HuertoApp> {
 
   @override
   void dispose() {
+    widget.controller.removeListener(_publishNewWeather);
     _timer.cancel();
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Actions reach the widget on leaving the app; new weather, at once.
+  void _publishNewWeather() {
+    final report = widget.controller.game?.report;
+    if (report == null || report == _publishedReport) return;
+    _publishedReport = report;
+    _publish();
+  }
+
+  Future<void> _publish() async {
+    final game = widget.controller.game;
+    if (game == null) return;
+    try {
+      await widget.widgetPublisher?.publish(game, now: widget.controller.now);
+    } on Exception catch (error) {
+      // The game goes on, and it will be tried again.
+      debugPrint('Widget not updated: $error');
+    }
   }
 
   @override

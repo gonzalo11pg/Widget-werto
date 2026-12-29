@@ -6,6 +6,9 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:huerto/game/models.dart';
+import 'package:huerto/weather/scene.dart';
+import 'package:huerto/widget/garden_image.dart';
 import 'package:image/image.dart';
 
 const _palette = <String, int>{
@@ -647,8 +650,37 @@ Map<String, Image> _sprites() => {
   ),
 };
 
-void main() {
-  for (final MapEntry(key: name, value: image) in _sprites().entries) {
+/// Files of the Android widget: its icons, enlarged so that Android does not
+/// blur them, and the picture shown before the first game.
+Future<void> _writeWidgetFiles(Map<String, Image> sprites) async {
+  const folder = 'android/app/src/main/res/drawable-nodpi';
+  for (final name in ['ready', 'thirsty', 'frost']) {
+    final icon = copyResize(
+      sprites[name]!,
+      width: 96,
+      interpolation: Interpolation.nearest,
+    );
+    File('$folder/widget_$name.png').writeAsBytesSync(encodePng(icon));
+  }
+  final garden = await drawGardenImage(
+    plots: const [
+      Plot(crop: Crop.lettuce, growth: 24),
+      Plot(crop: Crop.tomato, growth: 72),
+      Plot(crop: Crop.pumpkin, growth: 120),
+      Plot(crop: Crop.lettuce, growth: 8),
+    ],
+    scene: Scene.sunny,
+    isDay: true,
+    hasGreenhouse: false,
+    loadSprite: (name) async => encodePng(sprites[name]!),
+  );
+  File('$folder/widget_preview.png').writeAsBytesSync(garden);
+}
+
+Future<void> main() async {
+  final sprites = _sprites();
+  for (final MapEntry(key: name, value: image) in sprites.entries) {
     File('assets/sprites/$name.png').writeAsBytesSync(encodePng(image));
   }
+  await _writeWidgetFiles(sprites);
 }

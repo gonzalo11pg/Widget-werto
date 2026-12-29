@@ -2,6 +2,7 @@ import 'package:huerto/game/models.dart';
 import 'package:huerto/storage/save_store.dart';
 import 'package:huerto/storage/saved_game.dart';
 import 'package:huerto/weather/weather_source.dart';
+import 'package:huerto/widget/widget_publisher.dart';
 
 const madrid = City(
   name: 'Madrid',
@@ -94,8 +95,26 @@ class MemoryStore implements SaveStore {
   }
 
   @override
+  Future<SavedGame?> peek() async => saved;
+
+  @override
   Future<void> save(SavedGame game) async {
     if (failsToSave) throw Exception('disk full');
     saved = game;
+  }
+}
+
+class FakePublisher implements WidgetPublisher {
+  bool inUse = true;
+  bool fails = false;
+  final List<SavedGame> published = [];
+
+  @override
+  Future<bool> get isInUse async => inUse;
+
+  @override
+  Future<void> publish(SavedGame game, {required DateTime now}) async {
+    if (fails) throw Exception('no widget here');
+    published.add(game);
   }
 }

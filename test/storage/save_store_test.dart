@@ -81,6 +81,15 @@ void main() {
     expect((await store.load()).game, game);
   });
 
+  test('peek reads the game and never moves a damaged one', () async {
+    expect(await store.peek(), isNull);
+    await store.save(game);
+    expect(await store.peek(), game);
+    file('save.json').writeAsStringSync('{"vers');
+    expect(await store.peek(), isNull);
+    expect((await store.load()).wasDamaged, isTrue);
+  });
+
   test('an unreadable game is set aside, never deleted', () async {
     final newer = {...game.toJson(), 'version': SavedGame.version + 1};
     final unknownCrop = jsonEncode(game.toJson()).replaceAll('tomato', 'kiwi');

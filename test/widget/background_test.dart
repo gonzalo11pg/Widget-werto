@@ -1,0 +1,83 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:huerto/game/models.dart';
+import 'package:huerto/storage/saved_game.dart';
+import 'package:huerto/weather/weather_source.dart';
+import 'package:huerto/widget/background.dart';
+
+import '../fakes.dart';
+
+void main() {
+  final now = DateTime.utc(2026, 3, 11, 18, 20);
+  late FakeWeather weather;
+  late MemoryStore store;
+  late FakePublisher publisher;
+
+  final game = SavedGame(
+    city: madrid,
+    state: GameState(
+      plots: const [Plot(crop: Crop.lettuce, moisture: 100)],
+      coins: 5,
+      lastSimulatedHour: now
+          .subtract(const Duration(hours: 24, minutes: 20))
+          .subtract(const Duration(hours: 1)),
+    ),
+  );
+
+  setUp(() {
+    weather = FakeWeather();
+    store = MemoryStore(game);
+    publisher = FakePublisher();
+  });
+
+  Future<bool> refresh() => refreshWidget(
+    store: store,
+    weather: weather,
+    publisher: publisher,
+    now: now,
+  );
+
+  test('shows how much has grown with the app closed', () async {
+    expect(await refresh(), isTrue);
+    final shown = publisher.published.single;
+    expect(shown.state.plots.single.isMature, isTrue);
+    expect(shown.report!.fetchedAt, now);
+  });
+
+  test('never touches the saved game', () async {
+    await refresh();
+    expect(store.saved, same(game));
+  });
+
+  test('does not ask for weather that the app already has', () async {
+    store.saved = SavedGame(
+      city: madrid,
+      state: game.state,
+      report: WeatherReport(
+        fetchedAt: now.subtract(const Duration(minutes: 5)),
+        hours: const [],
+      ),
+    );
+    expect(await refresh(), isTrue);
+    expect(weather.fetched, isEmpty);
+    expect(publisher.published, hasLength(1));
+  });
+
+  test(
+    'with no connection, leaves the widget as it was to try again',
+    () async {
+      weather.isOnline = false;
+      expect(await refresh(), isFalse);
+      expect(publisher.published, isEmpty);
+    },
+  );
+
+  test('does nothing with no widget or no game', () async {
+    publisher.inUse = false;
+    expect(await refresh(), isTrue);
+    publisher.inUse = true;
+    store.saved = null;
+    expect(await refresh(), isTrue);
+    expect(weather.fetched, isEmpty);
+    expect(publisher.published, isEmpty);
+  });
+}

@@ -37,6 +37,10 @@ class GardenController extends ChangeNotifier {
   /// Only while [status] is [GardenStatus.playing].
   GameState get state => _game!.state;
   City get city => _game!.city;
+
+  /// The game being played, or null if there is none yet.
+  SavedGame? get game => _game;
+
   WeatherReport? get report => _game?.report;
 
   /// Weather to show now, which may be old: see [WeatherReport.fetchedAt].
@@ -93,8 +97,7 @@ class GardenController extends ChangeNotifier {
 
   Future<bool> _refresh() async {
     final now = _clock();
-    final fetchedAt = report?.fetchedAt;
-    if (fetchedAt != null && startOfHour(fetchedAt) == startOfHour(now)) {
+    if (report?.isFresh(now) ?? false) {
       _isOffline = false;
       _notify();
       return true;
@@ -102,19 +105,13 @@ class GardenController extends ChangeNotifier {
     try {
       final report = await _weather.fetch(
         city,
-        since: state.lastSimulatedHour.add(const Duration(hours: 1)),
+        since: _game!.nextHour,
         now: now,
       );
       _isOffline = false;
       // The state is read here, not before, because the player may have done
       // something while waiting.
-      await _update(
-        SavedGame(
-          city: city,
-          state: advance(state, completedHours(report.hours, report.fetchedAt)),
-          report: report.withoutPast(),
-        ),
-      );
+      await _update(_game!.caughtUp(report));
       return true;
     } on WeatherException {
       _isOffline = true;

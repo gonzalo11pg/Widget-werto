@@ -11,6 +11,10 @@ abstract interface class SaveStore {
   Future<LoadedGame> load();
 
   Future<void> save(SavedGame game);
+
+  /// The saved game, or null if there is none or it cannot be read. Unlike
+  /// [load] it changes nothing, so it is safe while the app is closed.
+  Future<SavedGame?> peek();
 }
 
 /// Keeps the game in a JSON file inside [directory].
@@ -36,6 +40,17 @@ class FileSaveStore implements SaveStore {
       // Kept aside, never deleted, in case it can be recovered.
       await _file.rename(await _freeBackupPath());
       return (game: null, wasDamaged: true);
+    }
+  }
+
+  @override
+  Future<SavedGame?> peek() async {
+    try {
+      return SavedGame.fromJson(jsonDecode(await _file.readAsString()));
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
     }
   }
 

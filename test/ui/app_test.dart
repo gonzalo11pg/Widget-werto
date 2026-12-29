@@ -16,11 +16,13 @@ void main() {
   late FakeClock clock;
   late FakeWeather weather;
   late MemoryStore store;
+  late FakePublisher publisher;
 
   setUp(() {
     clock = FakeClock(DateTime.utc(2026, 3, 10, 18, 20));
     weather = FakeWeather();
     store = MemoryStore();
+    publisher = FakePublisher();
   });
 
   Future<GardenController> open(
@@ -39,7 +41,9 @@ void main() {
       store: store,
       clock: clock.call,
     );
-    await tester.pumpWidget(HuertoApp(controller: controller));
+    await tester.pumpWidget(
+      HuertoApp(controller: controller, widgetPublisher: publisher),
+    );
     await tester.pumpAndSettle();
     return controller;
   }
@@ -223,6 +227,39 @@ void main() {
     await tester.tap(key('sow-lettuce'));
     await tester.pumpAndSettle();
     expect(controller.state.plots[3].crop, Crop.lettuce);
+  });
+
+  testWidgets('the widget gets new weather at once and actions on leaving', (
+    tester,
+  ) async {
+    store.saved = saved();
+    final controller = await open(tester);
+    expect(publisher.published, hasLength(1));
+
+    controller.plant(0, Crop.lettuce);
+    await tester.pumpAndSettle();
+    expect(publisher.published, hasLength(1));
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(publisher.published, hasLength(2));
+    expect(publisher.published.last.state, controller.state);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
+
+  testWidgets('a widget that cannot be updated does not stop the game', (
+    tester,
+  ) async {
+    store.saved = saved();
+    publisher.fails = true;
+    await open(tester);
+    expect(find.text('Madrid'), findsOneWidget);
   });
 
   testWidgets('a game that cannot be opened can be retried', (tester) async {

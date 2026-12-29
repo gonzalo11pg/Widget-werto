@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Tu huerto</string>
+    <string name="widget_description">El tiempo y tu huerto, de un vistazo.</string>
+    <string name="widget_empty">Toca para plantar tu huerto</string>
+    <string name="widget_temperature">%1$d °C</string>
+    <string name="widget_place">%1$s · %2$s</string>
+    <string name="widget_frost">Se esperan heladas</string>
+    <plurals name="widget_ready">
+        <item quantity="one">%1$d planta lista para cosechar</item>
+        <item quantity="other">%1$d plantas listas para cosechar</item>
+    </plurals>
+    <plurals name="widget_thirsty">
+        <item quantity="one">%1$d planta con sed</item>
+        <item quantity="other">%1$d plantas con sed</item>
+    </plurals>
+</resources>
