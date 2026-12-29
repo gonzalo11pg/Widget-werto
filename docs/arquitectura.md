@@ -24,9 +24,10 @@ test/
 `GameState advance(GameState state, List<HourlyWeather> hours)`
 
 - No hay un reloj corriendo. Al abrir la app o en segundo plano se piden las horas pasadas desde la última simulación y se aplican en orden.
-- Solo se simulan horas completas. Se guarda la última hora simulada, en UTC, para no contar ninguna dos veces.
+- Solo se simulan horas completas: `completedHours(hours, now)` descarta la hora en curso y el pronóstico antes de llamar a `advance`. Se guarda la última hora simulada, en UTC, para no contar ninguna dos veces.
 - El resultado es el mismo avanzando 24 horas de golpe o de una en una. Debe haber un test de esto.
-- Si faltan datos, no se avanza ni se inventa clima: se reintenta después.
+- Si faltan datos, no se avanza ni se inventa clima: se reintenta después. Con un hueco en medio, se avanza hasta el hueco.
+- Antes de plantar, regar o hacer cualquier otra acción hay que simular hasta ahora, para que lo nuevo no reciba horas pasadas.
 - Tras una ausencia larga se simulan como mucho los últimos 14 días.
 - Si la hora del móvil va hacia atrás, no se hace nada.
 

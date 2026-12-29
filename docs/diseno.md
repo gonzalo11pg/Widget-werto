@@ -14,7 +14,7 @@ Miras el tiempo en el widget, como harías igualmente, y de paso ves cómo va tu
 4. Todo se entiende mirando el dibujo.
 
 ## Parcelas
-Se empieza con 4 parcelas y 20 monedas. Cada parcela guarda cultivo, crecimiento, humedad (0 a 100) y si tiene plástico.
+Se empieza con 4 parcelas y 20 monedas. Cada parcela guarda cultivo, crecimiento, humedad (0 a 100) y si tiene plástico. La humedad inicial es 50.
 
 ## Cultivos de la v1
 | Cultivo | Horas para madurar | Semilla | Venta | Temperatura ideal |
@@ -23,7 +23,7 @@ Se empieza con 4 parcelas y 20 monedas. Cada parcela guarda cultivo, crecimiento
 | Tomate | 72 | 15 | 50 | 15 a 32 °C |
 | Calabaza | 120 | 30 | 110 | 15 a 30 °C |
 
-Las horas son con crecimiento al 100 %. Una planta madura espera sin estropearse. Fases visuales: semilla, brote, media, madura.
+Las horas son con crecimiento al 100 %. Una planta madura espera sin estropearse. Fases visuales: semilla, brote (desde un tercio del crecimiento), media (desde dos tercios) y madura (completo).
 
 Si el jugador no tiene monedas, ni plantas, ni cosecha, recibe una semilla de lechuga gratis. Nunca se queda atascado.
 
@@ -31,7 +31,7 @@ Si el jugador no tiene monedas, ni plantas, ni cosecha, recibe una semilla de le
 Se simula hora a hora, en este orden:
 
 1. **Temperatura de la parcela** = temperatura real + 5 °C con plástico, u 8 °C con invernadero (no se suman).
-2. **Humedad**: baja 1 punto por hora, más 0,1 por cada grado por encima de 10 °C. Sube 10 puntos por cada mm de lluvia. Siempre entre 0 y 100. La lluvia también riega bajo el plástico y el invernadero: es una licencia para que cubrir nunca perjudique.
+2. **Humedad**: baja 1 punto por hora, más 0,1 por cada grado por encima de 10 °C de temperatura real, para que cubrir no reseque. Sube 10 puntos por cada mm de lluvia. Siempre entre 0 y 100. La lluvia también riega bajo el plástico y el invernadero: es una licencia para que cubrir nunca perjudique.
 3. **Crecimiento de esa hora** = factor de temperatura × factor de humedad.
 
 | Situación | Factor |
@@ -45,7 +45,7 @@ Se simula hora a hora, en este orden:
 Los dos factores se multiplican. Regar pone la humedad a 100 y es gratis.
 
 ## Escenas
-`soleado`, `nublado`, `lluvia` y `nieve`, cada una de día y de noche. Niebla cuenta como nublado y tormenta como lluvia.
+`soleado`, `nublado`, `lluvia` y `nieve`, cada una de día y de noche. Niebla cuenta como nublado y tormenta como lluvia. «Mayormente despejado» es soleado y «parcialmente nublado» es nublado.
 
 ## Tienda de la v1
 | Mejora | Precio | Efecto |
