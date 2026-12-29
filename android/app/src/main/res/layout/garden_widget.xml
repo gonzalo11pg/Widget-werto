@@ -67,6 +67,7 @@
             <ImageView
                 android:id="@+id/frost"
                 style="@style/WidgetIcon"
+                android:layout_marginHorizontal="3dp"
                 android:contentDescription="@string/widget_frost"
                 android:src="@drawable/widget_frost" />
 

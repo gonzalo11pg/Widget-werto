@@ -3,6 +3,7 @@
 ## Stack
 - Flutter y Dart
 - `home_widget` para pasar datos y refrescar el widget
+- `image` para componer la imagen del widget y generar los sprites
 - `workmanager` para actualizar en segundo plano en Android
 - Open-Meteo para el clima y para buscar ciudades
 - `http` para las peticiones y `path_provider` para la carpeta de guardado
@@ -15,7 +16,7 @@ lib/
   game/      reglas en Dart puro: modelos, balance, simulación, tienda
   weather/   cliente de Open-Meteo, caché y conversión a escenas
   storage/   guardar y cargar la partida, con número de versión
-  widget/    resumen de la partida para el widget
+  widget/    resumen e imagen del huerto para el widget, y tarea en segundo plano
   ui/        huerto, tienda y ajustes
 assets/sprites/
 android/     proveedor nativo del widget en Kotlin
@@ -50,11 +51,15 @@ Un archivo `save.json` con número de versión: partida, ciudad y último clima.
 ## Widget de Android
 Flutter no dibuja el widget en directo. La app guarda un resumen y Kotlin lo pinta:
 
-`city`, `temperature`, `scene`, `is_day`, `ready_count`, `thirsty_count`, `frost_warning`, `updated_at` y la ruta de una imagen del huerto.
+`city`, `temperature`, `scene`, `is_day`, `ready_count`, `thirsty_count`, `frost_warning`, `updated_at` y la ruta de una imagen del huerto (`image`). Va todo junto en un JSON, para que el widget nunca mezcle datos de dos momentos.
 
 - La app compone la imagen (fondo, parcelas y clima) a tamaño fijo y la guarda como PNG. El widget la enseña con la temperatura encima como texto nativo.
-- Tamaño inicial: 4×2 celdas, y que se vea bien al redimensionar.
+- La imagen (960×480) se compone en Dart puro con `image`, porque en segundo plano no hay pantalla con la que dibujar. Android la recorta por los lados, así que las parcelas van en el centro.
+- Tamaño inicial: 4×2 celdas. Se puede ensanchar o estrechar.
 - Tocar en cualquier sitio abre la app.
+- Arriba van la temperatura, la ciudad y la hora del dato, y los iconos con cuántas plantas están listas o con sed, y el copo si se esperan heladas.
+- La tarea en segundo plano **nunca guarda la partida**: calcula cómo está el huerto y solo actualiza el widget. Así no puede pisar lo que haga el jugador. Al abrir la app se simulan las mismas horas, con el mismo resultado.
+- Sin conexión, el widget se queda con el último dato y su hora.
 - Refresco: al salir de la app y cada hora aproximadamente. Android puede retrasarlo para ahorrar batería, así que no se promete puntualidad.
 - Estado inicial, antes de elegir ciudad: «Toca para plantar tu huerto».
 
