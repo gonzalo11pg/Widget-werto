@@ -31,6 +31,35 @@ void main() {
     }
   });
 
+  test('buyAndPlant only buys the seed if there is none', () {
+    final state = garden(
+      plots: const [
+        Plot(),
+        Plot(crop: Crop.tomato),
+      ],
+      coins: 20,
+      seeds: {Crop.lettuce: 1},
+    );
+    final own = buyAndPlant(state, 0, Crop.lettuce, now: start).state;
+    expect(own.coins, 20);
+    expect(own.seeds, isEmpty);
+    expect(own.plots.first.crop, Crop.lettuce);
+
+    final bought = buyAndPlant(state, 0, Crop.tomato, now: start).state;
+    expect(bought.coins, 5);
+    expect(bought.seeds, {Crop.lettuce: 1});
+    expect(bought.plots.first.crop, Crop.tomato);
+
+    expect(
+      buyAndPlant(state, 0, Crop.pumpkin, now: start),
+      ActionResult.failure(state, ActionError.notEnoughCoins),
+    );
+    expect(
+      buyAndPlant(state, 1, Crop.tomato, now: start),
+      ActionResult.failure(state, ActionError.plotOccupied),
+    );
+  });
+
   test('each crop is sold at its price', () {
     for (final crop in Crop.values) {
       final before = garden(coins: 1, harvest: {crop: 3});

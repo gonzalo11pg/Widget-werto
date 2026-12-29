@@ -1,0 +1,101 @@
+import 'package:huerto/game/models.dart';
+import 'package:huerto/storage/save_store.dart';
+import 'package:huerto/storage/saved_game.dart';
+import 'package:huerto/weather/weather_source.dart';
+
+const madrid = City(
+  name: 'Madrid',
+  region: 'Comunidad Autónoma de Madrid',
+  country: 'España',
+  latitude: 40.4165,
+  longitude: -3.70256,
+);
+const oslo = City(
+  name: 'Oslo',
+  country: 'Noruega',
+  latitude: 59.91273,
+  longitude: 10.74609,
+);
+
+class FakeClock {
+  FakeClock(this.now);
+
+  DateTime now;
+
+  DateTime call() => now;
+
+  void advance(Duration duration) => now = now.add(duration);
+}
+
+/// Steady weather for each city, that can be switched off.
+class FakeWeather implements WeatherSource {
+  bool isOnline = true;
+  double temperature = 15;
+  double precipitation = 0;
+  int weatherCode = 0;
+  bool isDay = true;
+  final Map<City, double> temperatureOf = {};
+  final List<City> fetched = [];
+
+  /// If set, every fetch waits for it.
+  Future<void>? gate;
+
+  @override
+  Future<List<City>> searchCities(String name) async {
+    if (!isOnline) throw const WeatherException('offline');
+    return [
+      for (final city in [madrid, oslo])
+        if (city.name.toLowerCase().startsWith(name.toLowerCase())) city,
+    ];
+  }
+
+  @override
+  Future<WeatherReport> fetch(
+    City city, {
+    required DateTime since,
+    required DateTime now,
+  }) async {
+    fetched.add(city);
+    await gate;
+    if (!isOnline) throw const WeatherException('offline');
+    final until = startOfHour(now).add(const Duration(hours: 30));
+    return WeatherReport(
+      fetchedAt: now,
+      hours: [
+        for (
+          var time = startOfHour(since);
+          time.isBefore(until);
+          time = time.add(const Duration(hours: 1))
+        )
+          HourlyWeather(
+            time: time,
+            temperature: temperatureOf[city] ?? temperature,
+            precipitation: precipitation,
+            weatherCode: weatherCode,
+            isDay: isDay,
+          ),
+      ],
+    );
+  }
+}
+
+class MemoryStore implements SaveStore {
+  MemoryStore([this.saved]);
+
+  SavedGame? saved;
+  bool wasDamaged = false;
+  bool failsToLoad = false;
+  bool failsToSave = false;
+
+  @override
+  Future<LoadedGame> load() async {
+    if (failsToLoad) throw Exception('cannot read');
+    return (game: saved, wasDamaged: wasDamaged);
+  }
+
+  @override
+  Future<void> save(SavedGame game) async {
+    if (failsToSave) throw Exception('disk full');
+    saved = game;
+  }
+}

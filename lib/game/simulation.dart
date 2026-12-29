@@ -53,6 +53,14 @@ double plotTemperature(
   return outdoors;
 }
 
+/// Whether the cold keeps [plot] from growing. A mature plant has nothing left
+/// to grow, so it never sleeps.
+bool isPlantAsleep(Plot plot, double outdoors, {required bool hasGreenhouse}) =>
+    !plot.isEmpty &&
+    !plot.isMature &&
+    plotTemperature(plot, outdoors, hasGreenhouse: hasGreenhouse) <=
+        Balance.asleepAtOrBelow;
+
 /// Whether to warn that frost is coming to plants with no protection.
 bool frostWarning(
   GameState state,

@@ -25,7 +25,7 @@ Se empieza con 4 parcelas y 20 monedas. Cada parcela guarda cultivo, crecimiento
 
 Los cultivos cortos ganan más por hora, para que entrar a diario merezca la pena; los largos son cómodos para quien entra poco.
 
-Las horas son con crecimiento al 100 %. Una planta madura espera sin estropearse. Fases visuales: semilla, brote (desde un tercio del crecimiento), media (desde dos tercios) y madura (completo).
+Las horas son con crecimiento al 100 %. Una planta madura espera sin estropearse. Tampoco pide agua ni duerme. Fases visuales: semilla, brote (desde un tercio del crecimiento), media (desde dos tercios) y madura (completo).
 
 Si el jugador no puede pagar una semilla de lechuga y no tiene semillas, ni plantas, ni cosecha, recibe una de lechuga gratis. Nunca se queda atascado.
 

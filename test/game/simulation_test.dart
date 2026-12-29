@@ -277,6 +277,25 @@ void main() {
     expect(at(const Duration(hours: 2, minutes: 30)), hours.sublist(0, 2));
   });
 
+  test('only growing plants sleep in the cold or feel thirst', () {
+    bool sleeps(Plot plot, double temperature, {bool greenhouse = false}) =>
+        isPlantAsleep(plot, temperature, hasGreenhouse: greenhouse);
+    const growing = Plot(crop: Crop.lettuce, moisture: 19);
+    const mature = Plot(crop: Crop.lettuce, growth: 24, moisture: 0);
+    expect(sleeps(growing, 0), isTrue);
+    expect(sleeps(growing, 0.1), isFalse);
+    expect(sleeps(growing.copyWith(hasPlastic: true), -4), isFalse);
+    expect(sleeps(growing, -8, greenhouse: true), isTrue);
+    expect(sleeps(growing, -7, greenhouse: true), isFalse);
+    expect(sleeps(mature, -20), isFalse);
+    expect(sleeps(const Plot(), -20), isFalse);
+
+    expect(growing.isThirsty, isTrue);
+    expect(growing.copyWith(moisture: 20).isThirsty, isFalse);
+    expect(mature.isThirsty, isFalse);
+    expect(const Plot(moisture: 0).isThirsty, isFalse);
+  });
+
   group('frost warning', () {
     const tomato = Plot(crop: Crop.tomato);
     final now = start.add(const Duration(minutes: 30));

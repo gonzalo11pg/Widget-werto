@@ -35,10 +35,15 @@ test/
 - Pronóstico: `https://api.open-meteo.com/v1/forecast` con `latitude`, `longitude`, `hourly=temperature_2m,precipitation,weather_code,is_day`, `past_days`, `forecast_days=2` y `timezone=UTC`.
 - Ciudades: `https://geocoding-api.open-meteo.com/v1/search` con `name` y `language=es`.
 - La v1 pide escribir la ciudad. Así no hace falta permiso de ubicación.
-- Caché de una hora. Sin conexión se enseña el último dato con su hora.
-- Al cambiar de ciudad, primero se simula hasta ahora con la antigua.
+- La lluvia que da Open-Meteo es la de la hora anterior: la de las 10 a las 11 llega en el dato de las 11. El cliente la pasa a su hora.
+- Caché hasta el cambio de hora en el reloj, así que nunca dura más de una hora. Sin conexión se enseña el último dato con su hora.
+- Solo se simulan las horas que ya estaban completas al descargar el dato. Un pronóstico viejo nunca cuenta como clima real.
+- Al cambiar de ciudad, primero se simula hasta ahora con la antigua. Si no se puede, no se cambia.
 
 **Licencia, por confirmar antes de publicar:** el acceso gratuito de Open-Meteo está pensado para uso no comercial, con límite de llamadas y citando la fuente. Si la app lleva anuncios o es de pago, hay que revisar sus condiciones y seguramente contratar un plan. El cliente va detrás de una interfaz `WeatherSource` para poder cambiar de proveedor.
+
+## Guardado
+Un archivo `save.json` con número de versión: partida, ciudad y último clima. Se escribe en un temporal y se renombra, para que un cierre a medias no rompa nada. Si no se entiende, se aparta como `save.damaged-N.json` y nunca se borra.
 
 ## Widget de Android
 Flutter no dibuja el widget en directo. La app guarda un resumen y Kotlin lo pinta:

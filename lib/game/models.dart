@@ -72,6 +72,10 @@ class Plot extends Equatable {
 
   bool get isMature => stage == GrowthStage.mature;
 
+  /// Whether lack of water is slowing the plant down.
+  bool get isThirsty =>
+      !isEmpty && !isMature && moisture < Balance.thirstyBelow;
+
   /// Null when nothing is planted.
   GrowthStage? get stage {
     final crop = this.crop;

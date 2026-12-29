@@ -15,6 +15,22 @@ ActionResult buySeeds(GameState state, Crop crop, {int quantity = 1}) {
   );
 }
 
+/// Plants [crop], buying the seed first if there is none.
+ActionResult buyAndPlant(
+  GameState state,
+  int plotIndex,
+  Crop crop, {
+  required DateTime now,
+}) {
+  if (state.seedsOf(crop) > 0) return plant(state, plotIndex, crop, now: now);
+  final bought = buySeeds(state, crop);
+  if (!bought.isSuccess) return bought;
+  final planted = plant(bought.state, plotIndex, crop, now: now);
+  return planted.isSuccess
+      ? planted
+      : ActionResult.failure(state, planted.error!);
+}
+
 ActionResult sell(GameState state, Crop crop, {int quantity = 1}) {
   _checkQuantity(quantity);
   final owned = state.harvestOf(crop);

@@ -1,0 +1,85 @@
+import 'package:equatable/equatable.dart';
+
+import '../game/balance.dart';
+import '../game/models.dart';
+
+class City extends Equatable {
+  const City({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.region,
+    this.country,
+  });
+
+  final String name;
+  final String? region;
+  final String? country;
+  final double latitude;
+  final double longitude;
+
+  /// Region and country, to tell apart cities with the same name.
+  String get details => [?region, ?country].join(', ');
+
+  @override
+  List<Object?> get props => [name, region, country, latitude, longitude];
+}
+
+/// Weather of one city, past and expected, as known at [fetchedAt].
+class WeatherReport extends Equatable {
+  WeatherReport({
+    required DateTime fetchedAt,
+    required List<HourlyWeather> hours,
+  }) : fetchedAt = fetchedAt.toUtc(),
+       hours = List.unmodifiable(
+         [...hours]..sort((a, b) => a.time.compareTo(b.time)),
+       );
+
+  final DateTime fetchedAt;
+
+  /// In order of time.
+  final List<HourlyWeather> hours;
+
+  /// The best known weather for [now]: that of its hour, or the latest one
+  /// before it if the report is too old. Null if there is none.
+  HourlyWeather? at(DateTime now) =>
+      hours.where((hour) => !hour.time.isAfter(now)).lastOrNull;
+
+  /// Without the hours from before it was fetched, already simulated.
+  WeatherReport withoutPast() {
+    final from = startOfHour(fetchedAt);
+    return WeatherReport(
+      fetchedAt: fetchedAt,
+      hours: [
+        for (final hour in hours)
+          if (!hour.time.isBefore(from)) hour,
+      ],
+    );
+  }
+
+  @override
+  List<Object?> get props => [fetchedAt, hours];
+}
+
+/// The weather could not be obtained, for whatever reason.
+class WeatherException implements Exception {
+  const WeatherException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'WeatherException: $message';
+}
+
+/// Where the weather comes from. Every method throws only [WeatherException].
+abstract interface class WeatherSource {
+  Future<List<City>> searchCities(String name);
+
+  /// Weather from the hour [since], or from [Balance.maxCatchUp] ago if that is
+  /// later, to at least 24 hours after [now].
+  Future<WeatherReport> fetch(
+    City city, {
+    required DateTime since,
+    required DateTime now,
+  });
+}
