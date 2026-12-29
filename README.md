@@ -75,4 +75,6 @@ flutter run
 
 ## Créditos
 
+Idea, dirección y pruebas: [gonzalo11pg](https://github.com/gonzalo11pg). Programación y dibujos: [Claude](https://claude.com/claude-code).
+
 Datos del tiempo de [Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Letra [Jersey 15](assets/fonts/OFL.txt), con licencia OFL.
