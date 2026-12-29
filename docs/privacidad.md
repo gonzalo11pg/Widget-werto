@@ -1,6 +1,6 @@
-# Política de privacidad
+# Política de privacidad de Huertiempo
 
-Esta política se aplica a la app de Android de este repositorio, cuyo identificador es `com.gonzalo11pg.huerto`. Vigente desde el 29 de diciembre de 2026.
+Esta política se aplica a Huertiempo, la app de Android con identificador `com.gonzalo11pg.huerto`. Vigente desde el 29 de diciembre de 2026.
 
 **En pocas palabras:** no hay cuentas, anuncios, compras ni seguimiento. Quien desarrolla la app no recibe ningún dato tuyo.
 

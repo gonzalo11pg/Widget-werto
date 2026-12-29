@@ -34,11 +34,12 @@
 
 ## Fase 5: publicar
 - [x] Icono
-- [ ] Nombre
+- [x] Nombre: Huertiempo
 - [x] Licencia del servicio del clima: gratis y sin anuncios
 - [x] Política de privacidad
 - [ ] Clave para firmar
-- [ ] Capturas y ficha de Google Play, en [publicar.md](publicar.md)
+- [x] Capturas y textos de la ficha, en [publicar.md](publicar.md)
+- [ ] Cuenta de Google Play y ficha rellena
 - [ ] Prueba cerrada con 12 personas durante 14 días
 
 ## Fase 6: iOS

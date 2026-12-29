@@ -1,4 +1,4 @@
-# Huerto
+# Huertiempo
 
 Un huerto cozy en pixel art que crece con el tiempo real de tu ciudad. Está en desarrollo: consulta la [hoja de ruta](docs/roadmap.md).
 

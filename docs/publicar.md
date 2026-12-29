@@ -2,7 +2,7 @@
 
 ## Pasos
 1. **Cuenta de desarrollador** en [Play Console](https://play.google.com/console), de tipo personal. Google verifica la identidad y cobra un registro único. La ficha enseña el nombre legal, el país y un correo de contacto: conviene usar uno creado para esto.
-2. **Crear la app**: nombre, idioma español, juego, gratis.
+2. **Crear la app**: Huertiempo, idioma español, juego, gratis.
 3. **Rellenar los cuestionarios** con las respuestas de abajo.
 4. **Subir el archivo `.aab`** a una prueba cerrada e invitar a los probadores por correo.
 5. **Prueba cerrada**: las cuentas personales nuevas necesitan [12 personas apuntadas durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465). Mejor invitar a 15, por si alguien se va.
@@ -27,9 +27,10 @@ Sin ese archivo se firma con la clave de pruebas, que Google Play no acepta. And
 El identificador `com.gonzalo11pg.huerto` se ve en la dirección de la ficha y no se puede cambiar después de publicar. El nombre de la app sí.
 
 ## Ficha
+- **Nombre:** Huertiempo
 - **Categoría:** juego, simulación.
 - **Descripción breve** (80 caracteres como máximo): El tiempo de tu ciudad y un huerto en pixel art que crece con él.
-- **Imágenes:** `store/icon.png` y `store/feature_graphic.png`, más las capturas.
+- **Imágenes:** `store/icon.png` y `store/feature_graphic.png`, más las capturas de `store/screenshots/`, en ese orden. Son de la app real con partidas y tiempo de ejemplo.
 - **Política de privacidad:** `docs/privacidad.md` en la rama `main` de GitHub.
 
 **Descripción completa:**

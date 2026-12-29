@@ -1,4 +1,4 @@
-# Huerto (nombre provisional)
+# Huertiempo
 
 App de móvil con widget: un huerto cozy en pixel art que crece según el tiempo real de la ubicación que elija el jugador. El widget enseña el tiempo y el estado del huerto en una sola imagen; al tocarlo se abre el juego.
 

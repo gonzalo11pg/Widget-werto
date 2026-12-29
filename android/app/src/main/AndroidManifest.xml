@@ -4,7 +4,7 @@
     <!-- For the notice of frost, only asked for if the player turns it on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="Huerto"
+        android:label="Huertiempo"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

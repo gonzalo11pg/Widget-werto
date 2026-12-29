@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "Huerto",
+  "appTitle": "Huertiempo",
   "retry": "Reintentar",
   "loadFailed": "No hemos podido abrir tu partida. Sigue guardada en el móvil: inténtalo otra vez.",
   "saveDamaged": "Tu partida guardada estaba dañada. Hemos guardado una copia aparte.",
@@ -255,7 +255,7 @@
   "settingsSound": "Sonido",
   "settingsFrost": "Avisar de las heladas",
   "settingsFrostInfo": "Una notificación por la tarde si por la noche hiela y tienes plantas sin proteger.",
-  "settingsFrostDenied": "El móvil no deja enviar avisos. Actívalos para Huerto en los ajustes de Android.",
+  "settingsFrostDenied": "El móvil no deja enviar avisos. Actívalos para Huertiempo en los ajustes de Android.",
   "frostNoticeChannel": "Heladas",
   "@frostNoticeChannel": {
     "description": "Name of the kind of notification in the settings of Android"
