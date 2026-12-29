@@ -6,7 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'notice/frost_notice.dart';
+import 'sound/sounds.dart';
 import 'storage/save_store.dart';
+import 'storage/settings.dart';
 import 'ui/app.dart';
 import 'ui/garden_controller.dart';
 import 'weather/open_meteo.dart';
@@ -26,6 +29,9 @@ Future<void> main() async {
       controller: GardenController(
         weather: OpenMeteo(http.Client()),
         store: FileSaveStore(directory),
+        settingsStore: FileSettingsStore(directory),
+        sounds: AssetSoundPlayer(),
+        notifier: Platform.isAndroid ? LocalFrostNotifier() : null,
       ),
       widgetPublisher: Platform.isAndroid
           ? HomeWidgetPublisher(directory)

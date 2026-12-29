@@ -13,14 +13,14 @@
   "citySearchFailed": "No hemos podido buscar. Revisa la conexión e inténtalo otra vez.",
   "cityChangeFailed": "Para mudarte hace falta conexión: antes hay que poner al día el huerto.",
   "cityChange": "Cambiar de ciudad",
-  "sceneSunny": "Soleado",
-  "sceneClear": "Despejado",
-  "@sceneClear": {
-    "description": "Clear sky at night"
-  },
-  "sceneCloudy": "Nublado",
-  "sceneRain": "Lluvia",
-  "sceneSnow": "Nieve",
+  "conditionClear": "Soleado",
+  "conditionClearNight": "Despejado",
+  "conditionPartlyCloudy": "Nubes y claros",
+  "conditionCloudy": "Nublado",
+  "conditionFog": "Niebla",
+  "conditionRain": "Lluvia",
+  "conditionSnow": "Nieve",
+  "conditionStorm": "Tormenta",
   "temperature": "{degrees} °C",
   "@temperature": {
     "placeholders": {
@@ -177,5 +177,22 @@
   "notEnoughCoins": "Te faltan monedas.",
   "actionFailed": "Ahora no se puede hacer eso.",
   "settingsCity": "Ciudad",
+  "settingsSound": "Sonido",
+  "settingsFrost": "Avisar de las heladas",
+  "settingsFrostInfo": "Una notificación por la tarde si por la noche hiela y tienes plantas sin proteger.",
+  "settingsFrostDenied": "El móvil no deja enviar avisos. Actívalos para Huerto en los ajustes de Android.",
+  "frostNoticeChannel": "Heladas",
+  "@frostNoticeChannel": {
+    "description": "Name of the kind of notification in the settings of Android"
+  },
+  "frostNoticeTitle": "Esta noche hiela",
+  "frostNoticeBody": "{crop, select, lettuce{Tus lechugas} tomato{Tus tomates} other{Tus calabazas}} agradecerían un plástico.",
+  "@frostNoticeBody": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
   "weatherCredit": "Datos del tiempo de Open-Meteo.com, con licencia CC BY 4.0. Ciudades de GeoNames."
 }

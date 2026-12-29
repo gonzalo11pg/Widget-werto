@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:huerto/game/models.dart';
+import 'package:huerto/sound/sounds.dart';
 import 'package:huerto/storage/saved_game.dart';
 import 'package:huerto/ui/app.dart';
 import 'package:huerto/ui/garden_controller.dart';
@@ -17,34 +18,53 @@ void main() {
   late FakeWeather weather;
   late MemoryStore store;
   late FakePublisher publisher;
+  late MemorySettings settings;
+  late FakeSounds sounds;
+  late FakeNotifier notifier;
 
   setUp(() {
     clock = FakeClock(DateTime.utc(2026, 3, 10, 18, 20));
     weather = FakeWeather();
     store = MemoryStore();
     publisher = FakePublisher();
+    settings = MemorySettings();
+    sounds = FakeSounds();
+    notifier = FakeNotifier();
   });
 
   Future<GardenController> open(
     WidgetTester tester, {
     Size size = const Size(390, 844),
     double textScale = 1,
+    bool isAnimated = false,
   }) async {
     tester.view
       ..devicePixelRatio = 2
       ..physicalSize = size * 2;
-    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    // The garden never stops moving, so pumpAndSettle needs it still.
+    tester.platformDispatcher
+      ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        disableAnimations: !isAnimated,
+      )
+      ..textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     final controller = GardenController(
       weather: weather,
       store: store,
+      settingsStore: settings,
+      sounds: sounds,
+      notifier: notifier,
       clock: clock.call,
     );
     await tester.pumpWidget(
       HuertoApp(controller: controller, widgetPublisher: publisher),
     );
-    await tester.pumpAndSettle();
+    if (isAnimated) {
+      await tester.pump(const Duration(seconds: 1));
+    } else {
+      await tester.pumpAndSettle();
+    }
     return controller;
   }
 
@@ -260,6 +280,86 @@ void main() {
     publisher.fails = true;
     await open(tester);
     expect(find.text('Madrid'), findsOneWidget);
+  });
+
+  testWidgets('everything moves, also what the player does', (tester) async {
+    weather.weatherCode = 73;
+    store.saved = saved(plots: fullGarden);
+    final controller = await open(tester, isAnimated: true);
+    Matrix4 leanOf(int index) => tester
+        .widget<Transform>(
+          find.descendant(
+            of: key('plot-$index'),
+            matching: find.byType(Transform),
+          ),
+        )
+        .transform;
+    final before = leanOf(4);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(leanOf(4), isNot(before));
+
+    Finder sprite(String name) => find.byWidgetPredicate(
+      (widget) => widget is Sprite && widget.name == name,
+    );
+    controller
+      ..waterPlot(2)
+      ..harvestPlot(5);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(sprite(Sprites.drop), findsWidgets);
+    expect(
+      sprite(Sprites.crop(Crop.tomato, GrowthStage.mature)),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(sprite(Sprites.drop), findsNothing);
+    expect(sprite(Sprites.crop(Crop.tomato, GrowthStage.mature)), findsNothing);
+  });
+
+  testWidgets('actions sound, unless the player turns it off', (tester) async {
+    store.saved = saved(harvest: {Crop.lettuce: 2});
+    final controller = await open(tester);
+    controller
+      ..plant(0, Crop.lettuce)
+      ..waterPlot(0)
+      ..harvestPlot(0) // it is not mature
+      ..sell(Crop.lettuce);
+    expect(sounds.played, [Sound.plant, Sound.water, Sound.coin]);
+
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sonido'));
+    await tester.pumpAndSettle();
+    expect(settings.saved.hasSound, isFalse);
+    controller.sell(Crop.lettuce);
+    expect(sounds.played, hasLength(3));
+  });
+
+  testWidgets('notices of frost need the permission of the phone', (
+    tester,
+  ) async {
+    store.saved = saved();
+    await open(tester);
+    await tester.tap(find.byTooltip('Ajustes'));
+    await tester.pumpAndSettle();
+    notifier.isAllowed = false;
+    await tester.tap(find.text('Avisar de las heladas'));
+    await tester.pumpAndSettle();
+    expect(settings.saved.warnsOfFrost, isFalse);
+    expect(find.textContaining('no deja enviar avisos'), findsOneWidget);
+
+    notifier.isAllowed = true;
+    await tester.tap(find.text('Avisar de las heladas'));
+    await tester.pumpAndSettle();
+    expect(settings.saved.warnsOfFrost, isTrue);
+  });
+
+  test('every sound exists', () {
+    for (final sound in Sound.values) {
+      final file = File('assets/sounds/${sound.name}.wav');
+      expect(file.lengthSync(), greaterThan(1000));
+    }
   });
 
   testWidgets('a game that cannot be opened can be retried', (tester) async {

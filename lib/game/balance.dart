@@ -89,4 +89,8 @@ abstract final class Balance {
   static const maxCatchUp = Duration(days: 14);
   static const frostLookahead = Duration(hours: 24);
   static const frostAtOrBelow = 0.0;
+
+  // Notice of the evening before a frost.
+  static const frostNoticeFromHour = 18;
+  static const frostNoticeLookahead = Duration(hours: 15);
 }

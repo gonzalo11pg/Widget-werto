@@ -61,19 +61,49 @@ bool isPlantAsleep(Plot plot, double outdoors, {required bool hasGreenhouse}) =>
     plotTemperature(plot, outdoors, hasGreenhouse: hasGreenhouse) <=
         Balance.asleepAtOrBelow;
 
-/// Whether to warn that frost is coming to plants with no protection.
+/// Whether to warn that frost is coming to growing plants with no protection.
 bool frostWarning(
   GameState state,
   List<HourlyWeather> forecast, {
   required DateTime now,
 }) {
-  final hasUnprotectedPlants =
-      !state.hasGreenhouse &&
-      state.plots.any((plot) => !plot.isEmpty && !plot.hasPlastic);
-  if (!hasUnprotectedPlants) return false;
+  if (_unprotectedCrop(state) == null) return false;
+  return _freezes(forecast, now: now, within: Balance.frostLookahead);
+}
 
+/// The crop to name in the notice of the evening before a frost, or null if
+/// there is nothing to tell. [localHour] is the hour in the clock of the
+/// player.
+Crop? cropToCoverTonight(
+  GameState state,
+  List<HourlyWeather> forecast, {
+  required DateTime now,
+  required int localHour,
+}) {
+  if (localHour < Balance.frostNoticeFromHour) return null;
+  final isFreezing = _freezes(
+    forecast,
+    now: now,
+    within: Balance.frostNoticeLookahead,
+  );
+  return isFreezing ? _unprotectedCrop(state) : null;
+}
+
+/// The first plant that the cold can stop. Mature ones have nothing to lose.
+Crop? _unprotectedCrop(GameState state) => state.hasGreenhouse
+    ? null
+    : state.plots
+          .where((plot) => !plot.isEmpty && !plot.isMature && !plot.hasPlastic)
+          .firstOrNull
+          ?.crop;
+
+bool _freezes(
+  List<HourlyWeather> forecast, {
+  required DateTime now,
+  required Duration within,
+}) {
   final from = startOfHour(now);
-  final until = from.add(Balance.frostLookahead);
+  final until = from.add(within);
   return forecast.any(
     (hour) =>
         !hour.time.isBefore(from) &&

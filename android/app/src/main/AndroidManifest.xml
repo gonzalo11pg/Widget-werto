@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- To ask for the weather. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- For the notice of frost, only asked for if the player turns it on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Huerto"
         android:name="${applicationName}"

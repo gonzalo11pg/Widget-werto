@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:huerto/game/models.dart';
+import 'package:huerto/notice/frost_notice.dart';
 import 'package:huerto/storage/saved_game.dart';
+import 'package:huerto/storage/settings.dart';
 import 'package:huerto/weather/weather_source.dart';
 import 'package:huerto/widget/background.dart';
 
@@ -11,6 +15,9 @@ void main() {
   late FakeWeather weather;
   late MemoryStore store;
   late FakePublisher publisher;
+  late MemorySettings settings;
+  late FakeNotifier notifier;
+  late Directory directory;
 
   final game = SavedGame(
     city: madrid,
@@ -27,12 +34,19 @@ void main() {
     weather = FakeWeather();
     store = MemoryStore(game);
     publisher = FakePublisher();
+    settings = MemorySettings();
+    notifier = FakeNotifier();
+    directory = Directory.systemTemp.createTempSync('huerto');
   });
+  tearDown(() => directory.deleteSync(recursive: true));
 
-  Future<bool> refresh() => refreshWidget(
+  Future<bool> refresh() => refreshInBackground(
     store: store,
+    settingsStore: settings,
     weather: weather,
     publisher: publisher,
+    notifier: notifier,
+    noticeLog: FrostNoticeLog(directory),
     now: now,
   );
 
@@ -80,4 +94,32 @@ void main() {
     expect(weather.fetched, isEmpty);
     expect(publisher.published, isEmpty);
   });
+
+  test(
+    'warns of frost only if the player wants it, even with no widget',
+    () async {
+      publisher.inUse = false;
+      weather.temperature = -4;
+      store.saved = SavedGame(
+        city: madrid,
+        state: game.state.copyWith(plots: const [Plot(crop: Crop.pumpkin)]),
+      );
+      final evening = DateTime(2026, 3, 11, 20);
+      Future<bool> refreshInTheEvening() => refreshInBackground(
+        store: store,
+        settingsStore: settings,
+        weather: weather,
+        publisher: publisher,
+        notifier: notifier,
+        noticeLog: FrostNoticeLog(directory),
+        now: evening,
+      );
+      await refreshInTheEvening();
+      expect(notifier.shown, isEmpty);
+      settings.saved = const Settings(warnsOfFrost: true);
+      await refreshInTheEvening();
+      expect(notifier.shown, [Crop.pumpkin]);
+      expect(publisher.published, isEmpty);
+    },
+  );
 }

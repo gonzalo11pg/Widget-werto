@@ -4,8 +4,11 @@ import '../game/actions.dart';
 import '../game/models.dart';
 import '../game/shop.dart' as shop;
 import '../game/simulation.dart';
+import '../notice/frost_notice.dart';
+import '../sound/sounds.dart';
 import '../storage/save_store.dart';
 import '../storage/saved_game.dart';
+import '../storage/settings.dart';
 import '../weather/weather_source.dart';
 
 enum GardenStatus { loading, loadFailed, needsCity, playing }
@@ -15,15 +18,26 @@ class GardenController extends ChangeNotifier {
   GardenController({
     required this._weather,
     required this._store,
+    required this._settingsStore,
+    this._sounds,
+    this._notifier,
     this._clock = DateTime.now,
   });
 
   final WeatherSource _weather;
   final SaveStore _store;
+  final SettingsStore _settingsStore;
+
+  /// Null where there is no sound.
+  final SoundPlayer? _sounds;
+
+  /// Null where there are no notifications.
+  final FrostNotifier? _notifier;
   final DateTime Function() _clock;
 
   GardenStatus _status = GardenStatus.loading;
   SavedGame? _game;
+  Settings _settings = const Settings();
   bool _saveWasDamaged = false;
   bool _isOffline = false;
   bool _saveFailed = false;
@@ -31,6 +45,10 @@ class GardenController extends ChangeNotifier {
   Future<bool>? _refreshing;
 
   GardenStatus get status => _status;
+
+  Settings get settings => _settings;
+
+  bool get canWarnOfFrost => _notifier != null;
 
   DateTime get now => _clock();
 
@@ -75,6 +93,7 @@ class GardenController extends ChangeNotifier {
   Future<void> start() async {
     _status = GardenStatus.loading;
     _notify();
+    _settings = await _settingsStore.load();
     try {
       final loaded = await _store.load();
       _game = loaded.game;
@@ -143,31 +162,57 @@ class GardenController extends ChangeNotifier {
     return true;
   }
 
-  ActionError? plant(int plotIndex, Crop crop) =>
-      _act((state) => shop.buyAndPlant(state, plotIndex, crop, now: _clock()));
+  ActionError? plant(int plotIndex, Crop crop) => _act(
+    (state) => shop.buyAndPlant(state, plotIndex, crop, now: _clock()),
+    Sound.plant,
+  );
 
   ActionError? waterPlot(int plotIndex) =>
-      _act((state) => water(state, plotIndex));
+      _act((state) => water(state, plotIndex), Sound.water);
 
   ActionError? harvestPlot(int plotIndex) =>
-      _act((state) => harvest(state, plotIndex));
+      _act((state) => harvest(state, plotIndex), Sound.harvest);
 
   ActionError? sell(Crop crop, {int quantity = 1}) =>
-      _act((state) => shop.sell(state, crop, quantity: quantity));
+      _act((state) => shop.sell(state, crop, quantity: quantity), Sound.coin);
 
   ActionError? buySeed(Crop crop) =>
-      _act((state) => shop.buySeeds(state, crop));
+      _act((state) => shop.buySeeds(state, crop), Sound.coin);
 
   ActionError? buyPlastic(int plotIndex) =>
-      _act((state) => shop.buyPlastic(state, plotIndex));
+      _act((state) => shop.buyPlastic(state, plotIndex), Sound.coin);
 
-  ActionError? buyPlot() => _act(shop.buyPlot);
+  ActionError? buyPlot() => _act(shop.buyPlot, Sound.coin);
 
-  ActionError? buyGreenhouse() => _act(shop.buyGreenhouse);
+  ActionError? buyGreenhouse() => _act(shop.buyGreenhouse, Sound.coin);
 
-  ActionError? _act(ActionResult Function(GameState state) action) {
+  Future<void> setSound({required bool isOn}) =>
+      _updateSettings(_settings.copyWith(hasSound: isOn));
+
+  /// Returns false, with no change, if the phone does not allow notices.
+  Future<bool> setFrostNotice({required bool isOn}) async {
+    if (isOn && !(await _notifier?.requestPermission() ?? false)) return false;
+    await _updateSettings(_settings.copyWith(warnsOfFrost: isOn));
+    return true;
+  }
+
+  Future<void> _updateSettings(Settings settings) async {
+    _settings = settings;
+    _notify();
+    try {
+      await _settingsStore.save(settings);
+    } on Exception catch (error) {
+      debugPrint('Settings not saved: $error');
+    }
+  }
+
+  ActionError? _act(
+    ActionResult Function(GameState state) action,
+    Sound sound,
+  ) {
     final result = action(state);
     if (result.isSuccess) {
+      if (_settings.hasSound) _sounds?.play(sound);
       _update(SavedGame(state: result.state, city: city, report: report));
     }
     return result.error;

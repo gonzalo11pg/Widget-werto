@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import '../game/actions.dart';
 import '../game/models.dart';
 import '../l10n/app_localizations.dart';
-import '../weather/scene.dart';
+import '../weather/condition.dart';
 
 /// Texts that depend on values of the game.
 extension GameTexts on AppLocalizations {
@@ -20,12 +20,16 @@ extension GameTexts on AppLocalizations {
     GrowthStage.mature => stageMature,
   };
 
-  String sceneName(Scene scene, {required bool isDay}) => switch (scene) {
-    Scene.sunny => isDay ? sceneSunny : sceneClear,
-    Scene.cloudy => sceneCloudy,
-    Scene.rain => sceneRain,
-    Scene.snow => sceneSnow,
-  };
+  String conditionName(Condition condition, {required bool isDay}) =>
+      switch (condition) {
+        Condition.clear => isDay ? conditionClear : conditionClearNight,
+        Condition.partlyCloudy => conditionPartlyCloudy,
+        Condition.cloudy => conditionCloudy,
+        Condition.fog => conditionFog,
+        Condition.rain => conditionRain,
+        Condition.snow => conditionSnow,
+        Condition.storm => conditionStorm,
+      };
 
   String errorText(ActionError error) =>
       error == ActionError.notEnoughCoins ? notEnoughCoins : actionFailed;

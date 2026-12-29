@@ -1,6 +1,9 @@
 import 'package:huerto/game/models.dart';
 import 'package:huerto/storage/save_store.dart';
+import 'package:huerto/notice/frost_notice.dart';
+import 'package:huerto/sound/sounds.dart';
 import 'package:huerto/storage/saved_game.dart';
+import 'package:huerto/storage/settings.dart';
 import 'package:huerto/weather/weather_source.dart';
 import 'package:huerto/widget/widget_publisher.dart';
 
@@ -117,4 +120,32 @@ class FakePublisher implements WidgetPublisher {
     if (fails) throw Exception('no widget here');
     published.add(game);
   }
+}
+
+class MemorySettings implements SettingsStore {
+  Settings saved = const Settings();
+
+  @override
+  Future<Settings> load() async => saved;
+
+  @override
+  Future<void> save(Settings settings) async => saved = settings;
+}
+
+class FakeSounds implements SoundPlayer {
+  final List<Sound> played = [];
+
+  @override
+  void play(Sound sound) => played.add(sound);
+}
+
+class FakeNotifier implements FrostNotifier {
+  bool isAllowed = true;
+  final List<Crop> shown = [];
+
+  @override
+  Future<bool> requestPermission() async => isAllowed;
+
+  @override
+  Future<void> show(Crop crop) async => shown.add(crop);
 }

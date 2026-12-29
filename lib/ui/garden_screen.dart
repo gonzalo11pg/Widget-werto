@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/actions.dart';
 import '../l10n/app_localizations.dart';
+import '../weather/condition.dart';
 import '../weather/scene.dart';
+import 'ambience.dart';
 import 'garden_controller.dart';
 import 'plot_view.dart';
 import 'scenery.dart';
@@ -54,87 +56,89 @@ class GardenScreen extends StatelessWidget {
       if (controller.hasFrostWarning) (Sprites.frost, l10n.frostWarning),
     ];
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Scenery(
-            scene: weather == null
-                ? Scene.cloudy
-                : sceneFromWeatherCode(weather.weatherCode),
-            isDay: weather?.isDay ?? true,
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  // It only scrolls on small screens or with large text.
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: _WeatherPanel(controller: controller),
-                            ),
-                            _Plots(
-                              controller: controller,
-                              available: Size(
-                                constraints.maxWidth - 24,
-                                constraints.maxHeight * 0.7,
+      body: Ambience(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Scenery(
+              scene: weather == null
+                  ? Scene.cloudy
+                  : sceneFromWeatherCode(weather.weatherCode),
+              isDay: weather?.isDay ?? true,
+            ),
+            SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    // It only scrolls on small screens or with large text.
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: _WeatherPanel(controller: controller),
                               ),
-                              onTap: (index) => _tapPlot(context, index),
-                            ),
-                            Column(
-                              children: [
-                                const SizedBox(height: 8),
-                                for (final (sprite, text) in notices)
-                                  _Notice(sprite: sprite, text: text),
-                              ],
-                            ),
-                          ],
+                              _Plots(
+                                controller: controller,
+                                available: Size(
+                                  constraints.maxWidth - 24,
+                                  constraints.maxHeight * 0.7,
+                                ),
+                                onTap: (index) => _tapPlot(context, index),
+                              ),
+                              Column(
+                                children: [
+                                  const SizedBox(height: 8),
+                                  for (final (sprite, text) in notices)
+                                    _Notice(sprite: sprite, text: text),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => _open(
+                              context,
+                              ShopScreen(controller: controller),
+                            ),
+                            child: Text(l10n.shop),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        IconButton.filled(
+                          tooltip: l10n.settings,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
                           onPressed: () => _open(
                             context,
-                            ShopScreen(controller: controller),
+                            SettingsScreen(controller: controller),
                           ),
-                          child: Text(l10n.shop),
+                          icon: const Icon(Icons.settings),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      IconButton.filled(
-                        tooltip: l10n.settings,
-                        constraints: const BoxConstraints(
-                          minWidth: 48,
-                          minHeight: 48,
-                        ),
-                        onPressed: () => _open(
-                          context,
-                          SettingsScreen(controller: controller),
-                        ),
-                        icon: const Icon(Icons.settings),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -185,9 +189,15 @@ class CoinCount extends StatelessWidget {
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              '$coins',
-              style: Theme.of(context).textTheme.titleLarge,
+            // The coins are counted one by one when they change.
+            child: TweenAnimationBuilder<int>(
+              tween: IntTween(end: coins),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 500),
+              curve: Curves.easeOut,
+              builder: (context, shown, _) =>
+                  Text('$shown', style: Theme.of(context).textTheme.titleLarge),
             ),
           ),
         ),
@@ -207,14 +217,14 @@ class _WeatherPanel extends StatelessWidget {
     final texts = Theme.of(context).textTheme;
     final weather = controller.weatherNow;
     final report = controller.report;
+    final condition = weather == null
+        ? null
+        : Condition.fromWeatherCode(weather.weatherCode);
     final summary = weather == null
         ? null
         : [
             l10n.temperature(weather.temperature.round()),
-            l10n.sceneName(
-              sceneFromWeatherCode(weather.weatherCode),
-              isDay: weather.isDay,
-            ),
+            l10n.conditionName(condition!, isDay: weather.isDay),
           ].join(' · ');
     final String status;
     if (report == null) {
@@ -239,7 +249,18 @@ class _WeatherPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(controller.city.name, style: texts.titleLarge),
-                if (summary != null) Text(summary, style: texts.titleMedium),
+                if (summary != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SpriteIcon(
+                        Sprites.condition(condition!, isDay: weather!.isDay),
+                        size: 28,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(child: Text(summary, style: texts.titleMedium)),
+                    ],
+                  ),
                 Text(status, style: texts.bodySmall),
               ],
             ),

@@ -24,6 +24,7 @@ void main() {
   GardenController open([SaveStore? other]) => GardenController(
     weather: weather,
     store: other ?? store,
+    settingsStore: MemorySettings(),
     clock: clock.call,
   );
 

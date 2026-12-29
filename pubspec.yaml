@@ -1,15 +1,17 @@
 name: huerto
 description: "Un huerto cozy que crece con el tiempo real."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.14.4
 
 dependencies:
+  audioplayers: ^6.8.1
   equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
   home_widget: ^0.11.0
@@ -29,6 +31,7 @@ flutter:
   generate: true
   assets:
     - assets/sprites/
+    - assets/sounds/
     - assets/fonts/OFL.txt
   fonts:
     - family: Jersey15

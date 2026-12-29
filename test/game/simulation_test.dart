@@ -296,6 +296,29 @@ void main() {
     expect(const Plot(moisture: 0).isThirsty, isFalse);
   });
 
+  test('the notice of frost waits for the evening and names a crop', () {
+    Crop? crop(int localHour, int frostIn, [List<Plot>? plots]) =>
+        cropToCoverTonight(
+          garden(
+            plots:
+                plots ??
+                const [
+                  Plot(crop: Crop.lettuce, hasPlastic: true),
+                  Plot(crop: Crop.pumpkin, growth: 120),
+                  Plot(crop: Crop.tomato),
+                ],
+          ),
+          [hourAt(0), hourAt(frostIn, temperature: 0)],
+          now: start,
+          localHour: localHour,
+        );
+    expect(crop(17, 5), isNull);
+    expect(crop(18, 5), Crop.tomato);
+    expect(crop(23, 14), Crop.tomato);
+    expect(crop(18, 15), isNull, reason: 'that is not tonight');
+    expect(crop(18, 5, const [Plot()]), isNull);
+  });
+
   group('frost warning', () {
     const tomato = Plot(crop: Crop.tomato);
     final now = start.add(const Duration(minutes: 30));
@@ -318,6 +341,8 @@ void main() {
 
     test('does not show up if there is nothing to protect', () {
       final frost = [hourAt(5, temperature: -3)];
+      const mature = Plot(crop: Crop.lettuce, growth: 24);
+      expect(warns(garden(plots: const [mature]), frost), isFalse);
       const covered = Plot(crop: Crop.tomato, hasPlastic: true);
       expect(warns(garden(plots: const [Plot()]), frost), isFalse);
       expect(warns(garden(plots: const [covered]), frost), isFalse);
